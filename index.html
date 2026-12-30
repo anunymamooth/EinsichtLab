@@ -156,6 +156,15 @@ input[type=range]{margin:6px 0 14px;padding:0}
 @media(max-width:860px){.top,#app{margin-left:0}.fbk dl{grid-template-columns:1fr;gap:2px}.fbk dd{margin-bottom:8px}.mgrid{grid-template-columns:1fr 1fr;gap:8px}.mtile{min-height:88px;font-size:15px;padding:6px;overflow-wrap:anywhere}.mtile.term{font-size:16px}}
 @media print{#side,.top,#fab,#toast,body::after,body::before,.score .row{display:none!important}#app{margin:0;padding:0}.card{box-shadow:none;break-inside:avoid}.pg>*{animation:none}}
 dialog summary{cursor:pointer;margin-top:10px;font-weight:650;color:var(--accent)}dialog pre.pv{white-space:pre-wrap;font-size:13px}
+.units .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.units .row button{min-width:0;padding:8px 6px;font-size:16px;overflow-wrap:anywhere;hyphens:auto}.units .row .pri{grid-column:1/-1}
+.gbtn{min-height:34px;padding:2px 14px;font-size:14px;border-radius:99px;margin-top:6px}
+.words{font-size:20px;line-height:2.6}.wd{min-height:36px;padding:0 6px;border-radius:8px;font-weight:500;margin:0 1px}
+.fmt[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.bl sup{color:var(--muted);font:700 12px Inter,sans-serif}
+input.ans+input.ans{margin-top:8px}.er .xr{grid-column:2/-1;margin:0}.er .xr select{min-height:34px;padding:2px 10px;font-size:14px}
+.topt~.topt{margin-top:8px}
+@media(max-width:860px){.er .xr{grid-column:1}}
 </style></head><body>
 <aside id="side"><button class="logo" id="logo"><i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></i>EinsichtLab</button><nav id="nav"></nav><h4>Folders <button id="nfo" aria-label="New folder">+</button></h4><div id="fls"></div><span class="sp"></span><button class="fl" id="lg"></button><div class="seg" id="th"></div></aside>
 <div class="top"><button id="mb" aria-label="Menu"></button><div class="sb"><input id="q" placeholder="Search sets, terms, folders, news…" autocomplete="off"><div id="sr"></div></div><span class="sp"></span><button class="pri" id="cr">+ Create</button></div>
@@ -504,12 +513,12 @@ function parseDeckText(text,name=''){
 }
 /* ---------- JSON and Markdown import: returns [{title,cards}] ---------- */
 const FIELD={term:/^(term|word|front|german|deutsch|begriff|wort)$/i,def:/^(def|definition|meaning|english|englisch|en|back|bedeutung)$/i,ex:/^(ex|example|sentence|beispiel|beispielsatz)$/i,tr:/^(tr|translation|übersetzung|example translation)$/i};
-const mkCard=(term,def,ex,tr)=>{const c={id:uid(),term:fixPl(norm(term)),def:norm(def),ex:norm(ex)};if(c.ex&&norm(tr)){S.tr||={};S.tr[c.ex]=norm(tr)}return c};
+const mkCard=(term,def,ex,tr,pos)=>{const marked=norm(ex),c={id:uid(),term:fixPl(norm(term)),def:norm(def),ex:unbr(marked)};if(partsOf(marked).length)c.gap=marked;if(/^[NVAO]$/.test(pos))c.pos=pos;if(c.ex&&norm(tr)){S.tr||={};S.tr[c.ex]=norm(tr)}return c};
 function fromJSON(j){
   const out=[];
   const card=o=>{if(Array.isArray(o))return mkCard(...o);if(!o||typeof o!=='object')return null;
     const get=k=>{const f=Object.keys(o).find(x=>FIELD[k].test(x));return f?o[f]:''};
-    return mkCard((o.article?o.article+' ':'')+get('term'),get('def'),get('ex'),get('tr'))};
+    return mkCard((o.article?o.article+' ':'')+get('term'),get('def'),get('ex'),get('tr'),o.pos)};
   const add=(title,arr)=>{const cards=arr.map(card).filter(c=>c&&(c.term||c.def));if(cards.length)out.push({title:norm(title),cards})};
   const walk=(o,title)=>{
     if(Array.isArray(o)){const groups=o.filter(x=>x&&(x.cards||x.words||x.terms));groups.length?groups.forEach(g=>walk(g,title)):add(title,o);return}
@@ -637,19 +646,19 @@ home(){const all=S.sets.flatMap(s=>s.cards),m=all.filter(c=>S.p[c.id]>=3).length
 pg(`<section class="hero"><h1>Jeden Tag eine neue Einsicht.</h1><div>${S.news.some(n=>n.date===today())?'✓ You added an article today.':'No article yet today – find one on Deutsche Welle.'}</div><div class="row"><button class="main" id="a1">Add today’s article</button><button id="a2">Create a set</button></div></section>
 <div class="stats">${[[all.length,'cards'],[pc(m,all.length)+'%','mastered'],[pc(S.r,S.n)+'%','accuracy'],[streak()+' 🔥','day streak']].map(([v,k])=>`<div class="card"><b>${v}</b><span class="muted">${k}</span></div>`).join('')}</div><h3 class="sec">Recent</h3><div class="sets">${rc.map(setCard).join('')}</div>`);bindSets();$('#a1').onclick=addNews;$('#a2').onclick=newSet},
 lib(a={}){const fo=a.folder,tab=fo?'sets':a.tab||'sets';
-pg(hd(fo?'📁 '+esc(fn(fo)):'Your library',(fo?'<button id="rn">Rename</button><button id="dl">Delete folder</button><button id="al">← All sets</button>':'<button id="nf">+ Folder</button>')+'<button id="ufb">Upload file</button><button class="pri" id="ns">+ New set</button>')+(fo?'':`<div class="card tabs">${[['sets','Sets'],['folders','Folders'],['news','News cards']].map(([k,l])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${l}</button>`).join('')}</div>`)+`<input id="lq" placeholder="Search sets, terms, definitions…" value="${esc(a.q||'')}"><div id="ls"></div>`);
+pg(hd(fo?'📁 '+esc(fn(fo)):'Your library',(fo?'<button id="rn">Rename</button><button id="dl">Delete folder</button><button id="al">← All sets</button>':'<button id="nf">+ Folder</button>')+'<button id="xpo">Export</button><button id="ufb">Upload file</button><button class="pri" id="ns">+ New set</button>')+(fo?'':`<div class="card tabs">${[['sets','Sets'],['folders','Folders'],['news','News cards']].map(([k,l])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${l}</button>`).join('')}</div>`)+`<input id="lq" placeholder="Search sets, terms, definitions…" value="${esc(a.q||'')}"><div id="ls"></div>`);
 const L=()=>{const q=$('#lq').value.toLowerCase(),hit=s=>(s.title+' '+s.cards.map(c=>c.term+' '+c.def).join(' ')).toLowerCase().includes(q),E='<p class="card muted">Nothing here yet.</p>';
 $('#ls').innerHTML=tab==='folders'?`<div class="sets">${S.folders.filter(f=>f.name.toLowerCase().includes(q)).map(f=>`<div class="card sc" data-f="${f.id}"><h3>📁 ${esc(f.name)}</h3><span class="chip">${S.sets.filter(s=>s.folder===f.id).length} sets</span></div>`).join('')||E}</div>`:`<div class="sets">${S.sets.filter(s=>(tab==='news'?s.src:!s.src&&(!fo||s.folder===fo))&&hit(s)).map(setCard).join('')||E}</div>`;bindSets();on('[data-f]',e=>go('lib',{folder:e.dataset.f}))};
-$('#lq').oninput=L;$('#ufb').onclick=()=>openUploadModal(fo||null);$('#ns').onclick=newSet;if($('#nf'))$('#nf').onclick=newFolder;on('[data-t]',e=>go('lib',{tab:e.dataset.t,q:$('#lq').value}));
+$('#lq').oninput=L;$('#xpo').onclick=openExport;$('#ufb').onclick=()=>openUploadModal(fo||null);$('#ns').onclick=newSet;if($('#nf'))$('#nf').onclick=newFolder;on('[data-t]',e=>go('lib',{tab:e.dataset.t,q:$('#lq').value}));
 if(fo){$('#al').onclick=()=>go('lib');$('#rn').onclick=()=>inp('Folder name',fn(fo),x=>{S.folders.find(f=>f.id===fo).name=x;save();render()});$('#dl').onclick=()=>modal('<p>Delete this folder? Its sets stay in your library.</p>','Delete',()=>{S.sets.forEach(s=>s.folder===fo&&(s.folder=null));S.folders=S.folders.filter(f=>f.id!==fo);save();go('lib')})}L()},
 set(id){const s=gs(id);if(!s)return go('lib');s.at=Date.now();save();let w=[...s.cards],i=0,rev=false;
 pg(hd(esc(s.title),'<button id="ed">Edit</button><button id="dl">Delete</button>',`${s.cards.length} terms${s.src?' · saved from News':''}`)+`<div class="row"><select id="fo" aria-label="Folder">${fopts(s.folder)}</select><span class="sp"></span><button class="pri" id="m1">Fill in the blank</button><button class="pri" id="m2">Multiple choice</button><button id="m3">Match</button><button id="m4">Test</button></div>`+
-(s.cards.length?`<div class="stage"><div class="flip" tabindex="0" role="button"><div class="card face"></div><div class="card face"></div></div></div><div class="row center"><button id="pv">←</button><b class="chip" id="cn"></b><button id="nx" class="pri">→</button></div><div class="row center"><button id="rv">Reverse</button><button id="sh">Shuffle</button><button id="au">🔊</button></div>`:'<p class="card">No cards yet – press Edit to add some.</p>')+`<h3 class="sec">Terms</h3>`+s.cards.map(c=>`<div class="card tr"><b>${esc(c.term)}</b><span>${esc(c.def)}</span><div><i class="muted" lang="de">${esc(c.ex)}</i>${trBtn(c.ex)}</div></div>`).join(''));
+(s.cards.length?`<div class="stage"><div class="flip" tabindex="0" role="button"><div class="card face"></div><div class="card face"></div></div></div><div class="row center"><button id="pv">←</button><b class="chip" id="cn"></b><button id="nx" class="pri">→</button></div><div class="row center"><button id="rv">Reverse</button><button id="sh">Shuffle</button><button id="au">🔊</button></div>`:'<p class="card">No cards yet – press Edit to add some.</p>')+`<h3 class="sec">Terms</h3>`+s.cards.map(c=>`<div class="card tr"><b>${esc(c.term)}</b><span>${esc(c.def)}</span><div><i class="muted" lang="de">${esc(c.ex)}</i>${trBtn(c.ex)} ${gBtn(c)}</div></div>`).join(''));
 $('#ed').onclick=()=>go('edit',id);$('#dl').onclick=()=>modal('<p>Delete this set?</p>','Delete',()=>{S.sets=S.sets.filter(x=>x.id!==id);save();go('lib')});$('#fo').onchange=()=>{s.folder=$('#fo').value||null;save();toast('Saved')};$('#m1').onclick=()=>go('play',{id,mode:'fill'});$('#m2').onclick=()=>go('play',{id,mode:'mc'});$('#m3').onclick=()=>{M=null;go('match',{id,start:1})};$('#m4').onclick=()=>{T=null;go('test',{ids:[id]})};
 if(s.cards.length){const f=$('.flip'),[a,b]=f.children,draw=()=>{const c=w[i],T=`<span class="big" lang="de">${esc(c.term)}</span>`,D=`<span class="big">${esc(c.def)}</span>${c.ex?`<p lang="de"><i>${esc(c.ex)}</i></p>${trBtn(c.ex)}`:''}${c.note?`<small>DE: ${esc(c.note)}</small>`:''}`;f.style.transition='none';f.classList.remove('turn');a.innerHTML=rev?D:T;b.innerHTML=rev?T:D;f.offsetWidth;f.style.transition='';$('#cn').textContent=`${i+1} / ${w.length}`},mv=d=>{i=(i+d+w.length)%w.length;draw()};
 f.onclick=()=>f.classList.toggle('turn');$('#pv').onclick=()=>mv(-1);$('#nx').onclick=()=>mv(1);$('#rv').onclick=()=>{rev=!rev;draw()};$('#sh').onclick=()=>{w=shuf(w);i=0;draw()};$('#au').onclick=()=>say(w[i].term);draw()}},
 edit(id){const s=gs(id);if(!s)return go('lib');pg(hd('Edit set','<button class="pri" id="dn">Done</button>')+`<div class="card"><input id="tt" placeholder="Title, e.g. Unit 2: Reisen" value="${esc(s.title)}"><div class="row"><select id="fo">${fopts(s.folder)}</select><button id="bi">Bulk import</button></div></div><div id="rows"></div><div class="row"><button class="pri" id="ad">+ Add card</button></div>`);
-const rows=$('#rows'),paint=f=>{rows.innerHTML=s.cards.map((c,i)=>`<div class="card er" data-i="${i}"><b class="muted">${i+1}</b><input data-k="term" placeholder="Term (e.g. die Herkunft)" value="${esc(c.term)}"><input data-k="def" placeholder="Definition (English)" value="${esc(c.def)}"><textarea data-k="ex" rows="2" placeholder="Example sentence containing the term">${esc(c.ex)}</textarea><div class="row" style="flex-wrap:nowrap"><button data-l aria-label="Look up">🔍</button><button data-x aria-label="Delete card">✕</button></div></div>`).join('');if(f)rows.querySelector('.er:last-child input')?.focus()};
+const rows=$('#rows'),paint=f=>{rows.innerHTML=s.cards.map((c,i)=>`<div class="card er" data-i="${i}"><b class="muted">${i+1}</b><input data-k="term" placeholder="Term (e.g. die Herkunft)" value="${esc(c.term)}"><input data-k="def" placeholder="Definition (English)" value="${esc(c.def)}"><textarea data-k="ex" rows="2" placeholder="Example sentence containing the term">${esc(c.ex)}</textarea><div class="row" style="flex-wrap:nowrap"><button data-l aria-label="Look up">🔍</button><button data-x aria-label="Delete card">✕</button></div><div class="row xr"><button class="gbtn" data-id="${esc(c.id)}">✎ Choose gaps</button><select data-k="pos" aria-label="Word type">${[['','Word type: automatic'],['N','Noun'],['V','Verb'],['A','Adjective'],['O','Other']].map(([v,l])=>`<option value="${v}" ${(c.pos||'')===v?'selected':''}>${l}</option>`).join('')}</select></div></div>`).join('');if(f)rows.querySelector('.er:last-child input')?.focus()};
 rows.oninput=e=>{const k=e.target.dataset.k;if(k){s.cards[+e.target.closest('.er').dataset.i][k]=e.target.value;save()}};rows.onclick=e=>{const l=e.target.closest('[data-l]');if(l){const c=s.cards[+l.closest('.er').dataset.i];if(!c.term.trim())return toast('Enter a term first');lkp(c.term,r=>{c.def=r.def;if(r.ex)c.ex=r.ex;save();paint()});return}const b=e.target.closest('[data-x]');if(b){s.cards.splice(+b.closest('.er').dataset.i,1);save();paint()}};
 $('#tt').oninput=()=>{s.title=$('#tt').value;save()};$('#fo').onchange=()=>{s.folder=$('#fo').value||null;save()};$('#ad').onclick=()=>{s.cards.push({id:uid(),term:'',def:'',ex:''});save();paint(1)};
 $('#bi').onclick=()=>modal('<h3>Bulk import</h3><p class="muted">One card per line: term ; definition ; example (tab or ; separated)</p><textarea id="bt" rows="8"></textarea>','Import',()=>{const v=$('#bt').value,md=/^\s*(\||#|[-*+]\s)/.test(v);try{parseImport(v,md?'x.md':'').forEach(g=>s.cards.push(...g.cards))}catch(e){toast('Could not read that text')}save();paint()});
@@ -663,10 +672,10 @@ if(mode==='mc'){const pool=[...new Set(S.sets.flatMap(x=>x.cards).map(x=>z?bare(
 on('.opt',b=>{const g=b.dataset.v===A[0];app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;x.dataset.v===A[0]&&x.classList.add('ok')});b.classList.add(g?'ok':'bad');setTimeout(()=>next(g,b.dataset.v,A[0]),g?700:1600)})}
 else{$('#in').innerHTML=`<input class="ans" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the missing word">${KEYS()}<div class="row"><button class="pri" id="go">Check</button></div><p id="fb"></p>`;const f=$('.ans');let res=null,gv='';kb(f);
 const go_=()=>{if(res!==null)return next(res,gv,A[0]);const v=norm(f.value);if(!v)return;const chk=checkFillAnswer(v,A[0],c,z?.forms);res=chk.ok;gv=v;$('#fb').innerHTML=chk.ok?(chk.exact?'<b class="ok">Correct!</b>':`<b class="ok">Correct!</b> <span class="muted">(In this sentence: <b>${esc(A[0])}</b>)</span>`):`<b class="bad">${dist(v,A[0])<3?'Almost':'Wrong'}</b> ${esc(v)} → <b>${esc(A[0])}</b>`;$('#go').textContent='Next'};$('#go').onclick=go_;f.onkeydown=e=>{if(e.key==='Enter')go_()};f.focus()}};step()},
-news(){pg(hd('News','<button class="pri" id="an">+ Add article</button>','One Deutsche Welle article every day')+`<div class="sets">${[...S.news].reverse().map(n=>{const th=n.html.match(/<img[^>]+src="([^"]+)"/)?.[1],k=gs('n_'+n.id)?.cards.length||0;return`<div class="card sc" data-n="${n.id}">${th?`<img class="th" referrerpolicy="no-referrer" loading="lazy" src="${th}" alt="" onerror="this.remove()">`:''}<h3>${esc(n.title)}</h3><span class="chip">${n.date}</span><span class="chip">${k} words</span>${n.sum?'<span class="chip">summary ✓</span>':''}</div>`}).join('')||'<p class="card">No articles yet.</p>'}</div>`);$('#an').onclick=addNews;on('[data-n]',e=>go('read',{id:e.dataset.n}))},
-read(a){const n=gn(a.id);if(!n)return go('news');const tab=a.tab||'read';
-pg(hd(esc(n.title),`<button id="bk">← News</button><button id="t1" ${tab==='read'?'aria-current="page"':''}>Read</button><button id="t2" ${tab==='sum'?'aria-current="page"':''}>Summary</button><button id="dn">Delete</button>`,`${n.date}${n.url?` · <a href="${esc(n.url)}" target="_blank" rel="noopener">source ↗</a>`:''}`)+(tab==='read'?`<div class="rd"><div class="card art" lang="de"><div id="body">${n.html.replace(/<img /g,'<img referrerpolicy="no-referrer" ')}</div></div><aside class="card" id="pn"></aside></div>`:`<div class="card"><h3>Your summary (~200 words)</h3><textarea id="sm" rows="12" lang="de" placeholder="Write your own summary in German…">${esc(n.sum||'')}</textarea><div class="row"><b id="wc"></b><span class="sp"></span><button id="up">Upload .txt</button><input type="file" id="fl" accept=".txt,.md,text/plain" hidden><button class="pri" id="sv">Save</button><button id="pr">Learn by heart →</button></div></div>`));
-$('#bk').onclick=()=>go('news');$('#t1').onclick=()=>go('read',{id:n.id});$('#t2').onclick=()=>go('read',{id:n.id,tab:'sum'});$('#dn').onclick=()=>modal('<p>Delete this article, its summary and its cards?</p>','Delete',()=>{S.news=S.news.filter(x=>x.id!==n.id);S.sets=S.sets.filter(x=>x.id!=='n_'+n.id);save();go('news')});
+news(){pg(hd('News','<button class="pri" id="an">+ Add article</button>','One Deutsche Welle article every day')+`<div class="sets">${[...S.news].reverse().map(n=>{const th=n.html.match(/<img[^>]+src="([^"]+)"/)?.[1],k=gs('n_'+n.id)?.cards.length||0;return`<div class="card sc" data-n="${n.id}">${th?`<img class="th" referrerpolicy="no-referrer" loading="lazy" src="${th}" alt="" onerror="this.remove()">`:''}<h3>${esc(n.title)}</h3><span class="chip">${n.date}</span><span class="chip">${k} words</span></div>`}).join('')||'<p class="card">No articles yet.</p>'}</div>`);$('#an').onclick=addNews;on('[data-n]',e=>go('read',{id:e.dataset.n}))},
+read(a){const n=gn(a.id);if(!n)return go('news');const tab='read';
+pg(hd(esc(n.title),`<button id="bk">← News</button><button id="dn">Delete</button>`,`${n.date}${n.url?` · <a href="${esc(n.url)}" target="_blank" rel="noopener">source ↗</a>`:''}`)+(tab==='read'?`<div class="rd"><div class="card art" lang="de"><div id="body">${n.html.replace(/<img /g,'<img referrerpolicy="no-referrer" ')}</div></div><aside class="card" id="pn"></aside></div>`:`<div class="card"><h3>Your summary (~200 words)</h3><textarea id="sm" rows="12" lang="de" placeholder="Write your own summary in German…">${esc(n.sum||'')}</textarea><div class="row"><b id="wc"></b><span class="sp"></span><button id="up">Upload .txt</button><input type="file" id="fl" accept=".txt,.md,text/plain" hidden><button class="pri" id="sv">Save</button><button id="pr">Learn by heart →</button></div></div>`));
+$('#bk').onclick=()=>go('news');$('#dn').onclick=()=>modal('<p>Delete this article and its cards?</p>','Delete',()=>{S.news=S.news.filter(x=>x.id!==n.id);S.sets=S.sets.filter(x=>x.id!=='n_'+n.id);save();go('news')});
 if(tab==='sum'){const sm=$('#sm'),upd=()=>{const k=wc(sm.value),e=$('#wc');e.textContent=k+' / ~200 words';e.className=k>=170&&k<=230?'ok':'muted'};sm.oninput=upd;upd();$('#up').onclick=()=>$('#fl').click();$('#fl').onchange=async e=>{sm.value=await e.target.files[0].text();upd()};$('#sv').onclick=()=>{n.sum=sm.value.trim();save();toast('Summary saved')};$('#pr').onclick=()=>{n.sum=sm.value.trim();save();n.sum?go('prac',{id:n.id}):toast('Write a summary first')};return}
 const body=$('#body'),pn=$('#pn'),bh=()=>{const c=body.cloneNode(true);c.querySelectorAll('.ib').forEach(e=>e.remove());return c.innerHTML},list=()=>{const s=gs('n_'+n.id);pn.innerHTML=`<h3>Flashcards from this article</h3><p class="muted">Select a word or phrase in the text, then press “＋ Flashcard”. The sentence becomes the example.</p>${(s?.cards||[]).map((c,j)=>`<div class="tr"><b>${esc(c.term)}</b><span>${esc(c.def)}</span><button data-x="${j}" aria-label="Delete">✕</button></div>`).join('')}<div class="row">${s?.cards.length?'<button class="pri" id="so">Open set</button>':''}<button id="ee">${body.isContentEditable?'Done editing':'Edit text'}</button></div>`;
 pn.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{s.cards.splice(+b.dataset.x,1);save();list()});if($('#so'))$('#so').onclick=()=>go('set',s.id);$('#ee').onclick=()=>{const e=!body.isContentEditable;body.contentEditable=e;if(!e){n.html=bh();save()}list()}};
@@ -688,7 +697,7 @@ else{X.innerHTML=`${st===2?`<div class="card cz2" lang="de">${T.map(w=>esc(w.rep
 $('#ck').onclick=()=>{const d=diff($('#ta').value.match(/\S+/g)||[],T);logit(d.pct);$('#fb').innerHTML=`<div class="card"><h2>${d.pct}% remembered</h2><p lang="de">${d.html}</p><small class="muted">Red underlined = missing or wrong · struck = extra words</small></div>`}}}};
 
 /* ---------- shell ---------- */
-const NAV=[['home','Home'],['lib','Library'],['match','Match'],['test','Test'],['news','News'],['mem','Memorize'],['err','Error log']],ACT={home:0,lib:1,set:1,edit:1,play:1,match:2,test:3,news:4,read:4,mem:5,prac:5,err:6};
+const NAV=[['home','Home'],['lib','Library'],['match','Match'],['test','Test'],['news','News'],['err','Error log']],ACT={home:0,lib:1,set:1,edit:1,play:1,match:2,test:3,news:4,read:4,mem:0,prac:0,err:5};
 function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;$('#lg').textContent=S.lang==='en'?'🌐 Deutsch':'🌐 English';
 $('#nav').innerHTML=NAV.map(([i,n],j)=>`<button data-j="${j}" ${j===ACT[R.v]&&!(R.v==='lib'&&R.a?.folder)?'aria-current="page"':''}>${ic(i)}${n}</button>`).join('');$('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(NAV[+b.dataset.j][0]));
 $('#fls').innerHTML=S.folders.map(f=>`<button class="fl" data-f="${f.id}" ${R.v==='lib'&&R.a?.folder===f.id?'aria-current="page"':''}>${ic('folder')}${esc(f.name)}</button>`).join('');$('#fls').querySelectorAll('button').forEach(b=>b.onclick=()=>go('lib',{folder:b.dataset.f}));
@@ -709,20 +718,20 @@ document.addEventListener('mouseup',pick);document.addEventListener('touchend',p
 document.onkeydown=e=>{if(dlg.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const o=app.querySelectorAll('.opt:not(:disabled)');if(o.length){const j='abcd'.indexOf(e.key.toLowerCase()),k=j<0?'1234'.indexOf(e.key):j;if(o[k]){o[k].click();return}}const f=$('.flip');if(!f||e.target.closest('button'))return;const k={' ':f,ArrowLeft:$('#pv'),ArrowRight:$('#nx')}[e.key];if(k){e.preventDefault();k.click()}};
 
 /* ---------- UI language: English <-> German ---------- */
-const DEm={'Home':'Start','Match':'Zuordnen','Test':'Test','Units':'Einheiten','Cards':'Karten','Learn':'Lernen','Set':'Set','Start game':'Spiel starten','Start test →':'Test starten →','Create a test':'Test erstellen','Submit test':'Test abgeben','New test':'Neuer Test','Play again':'Noch einmal','Quit':'Beenden','Next →':'Weiter →','Choose sets':'Sets auswählen','EN · Translate':'EN · Übersetzen','Library':'Bibliothek','News':'Nachrichten','Memorize':'Auswendig lernen','Folders':'Ordner','Search sets, terms, folders, news…':'Sets, Begriffe, Ordner, Nachrichten suchen…','+ Create':'+ Erstellen','＋ Flashcard':'＋ Karteikarte','☀ Morning':'☀ Morgen','☾ Night':'☾ Nacht','New folder':'Neuer Ordner','Menu':'Menü',
+const DEm={'Home':'Start','Match':'Zuordnen','Test':'Test','Units':'Einheiten','Cards':'Karten','Learn':'Lernen','Set':'Set','Start game':'Spiel starten','Start test →':'Test starten →','Create a test':'Test erstellen','Submit test':'Test abgeben','New test':'Neuer Test','Play again':'Noch einmal','Quit':'Beenden','Next →':'Weiter →','Choose sets':'Sets auswählen','EN · Translate':'EN · Übersetzen','Export':'Exportieren','Export sets':'Sets exportieren','Download':'Herunterladen','✎ Choose gaps':'✎ Lücken wählen','Library':'Bibliothek','News':'Nachrichten','Memorize':'Auswendig lernen','Folders':'Ordner','Search sets, terms, folders, news…':'Sets, Begriffe, Ordner, Nachrichten suchen…','+ Create':'+ Erstellen','＋ Flashcard':'＋ Karteikarte','☀ Morning':'☀ Morgen','☾ Night':'☾ Nacht','New folder':'Neuer Ordner','Menu':'Menü',
 '✓ You added an article today.':'✓ Du hast heute einen Artikel hinzugefügt.','No article yet today – find one on Deutsche Welle.':'Heute noch kein Artikel – such einen bei der Deutschen Welle.','Add today’s article':'Heutigen Artikel hinzufügen','Create a set':'Set erstellen','cards':'Karten','mastered':'gemeistert','accuracy':'Genauigkeit','day streak':'Tage in Folge','Recent':'Zuletzt',
 'Your library':'Deine Bibliothek','Rename':'Umbenennen','Delete folder':'Ordner löschen','← All sets':'← Alle Sets','+ Folder':'+ Ordner','Upload file':'Datei hochladen','Upload study set file':'Lernset-Datei hochladen','Import set':'Set importieren','Set title':'Set-Titel','Drop file here or click to choose':'Datei hier ablegen oder auswählen','+ New set':'+ Neues Set','Sets':'Sets','News cards':'Nachrichten-Karten','Search sets, terms, definitions…':'Sets, Begriffe, Definitionen suchen…','Nothing here yet.':'Noch nichts hier.','No folder':'Kein Ordner','Folder name':'Ordnername',
 'Edit':'Bearbeiten','Delete':'Löschen','Cancel':'Abbrechen','Save':'Speichern','Saved':'Gespeichert','Done':'Fertig','Folder':'Ordner','Article':'Artikel','No results':'Keine Ergebnisse','saved from News':'aus Nachrichten gespeichert','Create':'Erstellen','Study set':'Lernset','News article':'Nachrichtenartikel',
 'Fill in the blank':'Lückentext','Multiple choice':'Multiple Choice','No cards yet – press Edit to add some.':'Noch keine Karten – zum Hinzufügen auf Bearbeiten klicken.','Terms':'Begriffe','Reverse':'Umdrehen','Shuffle':'Mischen','Delete this set?':'Dieses Set löschen?','Delete this folder? Its sets stay in your library.':'Diesen Ordner löschen? Die Sets bleiben in deiner Bibliothek.',
 'Edit set':'Set bearbeiten','Title, e.g. Unit 2: Reisen':'Titel, z. B. Unit 2: Reisen','Bulk import':'Massenimport','+ Add card':'+ Karte hinzufügen','Term (e.g. die Herkunft)':'Begriff (z. B. die Herkunft)','Definition (English)':'Definition (Englisch)','Example sentence containing the term':'Beispielsatz mit dem Begriff','Delete card':'Karte löschen','One card per line: term ; definition ; example (tab or ; separated)':'Eine Karte pro Zeile: Begriff ; Definition ; Beispiel (Tab oder ; getrennt)','Import':'Importieren',
 '← Exit':'← Beenden','Type the missing word':'Fehlendes Wort eintippen','Check':'Prüfen','Next':'Weiter','Correct!':'Richtig!','Almost':'Fast richtig','Wrong':'Falsch','New round':'Neue Runde','Back to set':'Zurück zum Set',
-'One Deutsche Welle article every day':'Jeden Tag ein Artikel der Deutschen Welle','+ Add article':'+ Artikel hinzufügen','No articles yet.':'Noch keine Artikel.','summary ✓':'Zusammenfassung ✓','← News':'← Nachrichten','Read':'Lesen','Summary':'Zusammenfassung','source ↗':'Quelle ↗','Delete this article, its summary and its cards?':'Diesen Artikel samt Zusammenfassung und Karten löschen?',
+'One Deutsche Welle article every day':'Jeden Tag ein Artikel der Deutschen Welle','+ Add article':'+ Artikel hinzufügen','No articles yet.':'Noch keine Artikel.','summary ✓':'Zusammenfassung ✓','← News':'← Nachrichten','Read':'Lesen','Summary':'Zusammenfassung','source ↗':'Quelle ↗','Delete this article and its cards?':'Diesen Artikel samt Karten löschen?',
 'Your summary (~200 words)':'Deine Zusammenfassung (~200 Wörter)','Write your own summary in German…':'Schreibe deine eigene Zusammenfassung auf Deutsch…','Upload .txt':'.txt hochladen','Learn by heart →':'Auswendig lernen →','Summary saved':'Zusammenfassung gespeichert','Write a summary first':'Schreib zuerst eine Zusammenfassung',
 'Flashcards from this article':'Karteikarten aus diesem Artikel','Select a word or phrase in the text, then press “＋ Flashcard”. The sentence becomes the example.':'Markiere ein Wort oder eine Wendung im Text und klicke auf „＋ Karteikarte“. Der Satz wird zum Beispiel.','Open set':'Set öffnen','Edit text':'Text bearbeiten','Done editing':'Bearbeiten beenden','New flashcard':'Neue Karteikarte','Term':'Begriff','e.g. origin':'z. B. origin','Example (sentence from the text)':'Beispiel (Satz aus dem Text)','Add to library':'Zur Bibliothek hinzufügen','Add a term and a definition':'Begriff und Definition eingeben','Added to News cards':'Zu Nachrichten-Karten hinzugefügt',
 'Add article':'Artikel hinzufügen','Article URL':'Artikel-URL','Import from URL':'Von URL importieren','Loading…':'Lädt…','Could not read this page – copy the article and paste it below.':'Seite konnte nicht gelesen werden – kopiere den Artikel und füge ihn unten ein.','Or copy & paste (keeps images and links)':'Oder kopieren & einfügen (Bilder und Links bleiben erhalten)','Title':'Titel','Paste the article here…':'Artikel hier einfügen…','Save pasted text':'Eingefügten Text speichern',
 'Recall your own ~200-word summaries':'Deine eigenen Zusammenfassungen (~200 Wörter) abrufen','Open a news article → Summary tab → write and save your summary first.':'Öffne einen Artikel → Tab Zusammenfassung → schreibe und speichere zuerst deine Zusammenfassung.','Learn your summary by heart':'Lerne deine Zusammenfassung auswendig','← Back':'← Zurück','1 Read':'1 Lesen','2 Gaps':'2 Lücken','3 First letters':'3 Anfangsbuchstaben','4 From memory':'4 Aus dem Gedächtnis','Type the summary from memory…':'Zusammenfassung aus dem Gedächtnis tippen…','🔊 Listen':'🔊 Anhören',
 'Red underlined = missing or wrong':'Rot unterstrichen = fehlt oder falsch','struck = extra words':'durchgestrichen = zusätzliche Wörter','Storage full – export or delete something':'Speicher voll – bitte etwas löschen','Error log':'Fehlerprotokoll','Clear log':'Protokoll leeren','Clear the error log?':'Fehlerprotokoll leeren?','No mistakes yet – great!':'Noch keine Fehler – super!','Look up':'Nachschlagen','🔍 Look up':'🔍 Nachschlagen','Use definition':'Definition übernehmen','Use both':'Beides übernehmen','🖼 Image could not load – open ↗':'🖼 Bild konnte nicht geladen werden – öffnen ↗','Nothing found, or the dictionary is not reachable from here. Try the links below.':'Nichts gefunden oder Wörterbuch nicht erreichbar. Nutze die Links unten.','Enter a term first':'Gib zuerst einen Begriff ein','Mistakes':'Fehler'};
-const DER=[[/^(\d+) mistakes$/,'$1 Fehler'],[/^(\d+) cards ready$/,'$1 Karten bereit'],[/^Look up “(.*)”$/,'Nachschlagen: „$1“'],[/^(\d+) terms$/,'$1 Begriffe'],[/^(\d+) words$/,'$1 Wörter'],[/^(\d+) sets$/,'$1 Sets'],[/^best (\d+)%$/,'Bestwert $1 %'],[/^(\d+) \/ ~200 words$/,'$1 / ~200 Wörter'],[/^(\d+)% remembered$/,'$1 % behalten'],[/^(\d+) \/ (\d+) gaps$/,'$1 / $2 Lücken'],[/^Hint: /,'Hinweis: '],[/^(Read|Gaps|Letters|Memory) (\d+)%$/,(m,k,n)=>({Read:'Lesen',Gaps:'Lücken',Letters:'Buchstaben',Memory:'Gedächtnis'}[k])+' '+n+' %']];
+const DER=[[/^(\d+) in progress$/,'$1 in Arbeit'],[/^(\d+)% mastered$/,'$1 % gemeistert'],[/^(\d+) mistakes$/,'$1 Fehler'],[/^(\d+) cards ready$/,'$1 Karten bereit'],[/^Look up “(.*)”$/,'Nachschlagen: „$1“'],[/^(\d+) terms$/,'$1 Begriffe'],[/^(\d+) words$/,'$1 Wörter'],[/^(\d+) sets$/,'$1 Sets'],[/^best (\d+)%$/,'Bestwert $1 %'],[/^(\d+) \/ ~200 words$/,'$1 / ~200 Wörter'],[/^(\d+)% remembered$/,'$1 % behalten'],[/^(\d+) \/ (\d+) gaps$/,'$1 / $2 Lücken'],[/^Hint: /,'Hinweis: '],[/^(Read|Gaps|Letters|Memory) (\d+)%$/,(m,k,n)=>({Read:'Lesen',Gaps:'Lücken',Letters:'Buchstaben',Memory:'Gedächtnis'}[k])+' '+n+' %']];
 const t1=c=>{if(Object.hasOwn(DEm,c))return DEm[c];for(const[a,b]of DER)if(a.test(c))return c.replace(a,b);return c};
 const trs=s=>{const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),c=m[2];if(!c)return s;const w=t1(c);return m[1]+(w!==c?w:c.split(' · ').map(t1).join(' · '))+m[3]};
 const SK='.fbk,.tm,.qs,.mtile,.ucard h3,.tr,.face,.er,.art,.sc h3,.cz,.opt,textarea,.pz,#fls,.pv';
@@ -737,13 +746,30 @@ const CUR=JSON.parse($('#cur').textContent);
 S.tr||={};S.best||={};
 S.sets.forEach(s=>s.cards.forEach(c=>c.term=fixPl(c.term)));S.errs.forEach(e=>e.term=fixPl(e.term));save();
 const ART=/^(der|die|das)\s+/i,low=s=>norm(s).toLowerCase(),noUml=s=>low(s).replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss');
+const unbr=t=>String(t).replace(/[\[\]]/g,''),partsOf=g=>[...String(g).matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]);
+function posOf(c){
+  const t=String(c.term).replace(/\*/g,'').trim(),d=String(c.def||'').toLowerCase();
+  if(/^(der|die|das)\s/i.test(t))return'N';
+  if(/^to\s/.test(d)||/^(sich|jdm\.?|jdn\.?)\s/i.test(t))return'V';
+  const last=cleanTerm(t).split(/[\/,;]/)[0].trim().split(/\s+/).pop()||'';
+  if(/^\p{Ll}.*(en|ern|eln)$/u.test(last)&&!/^(zugunsten|neben|wegen|gegen|zwischen|offen|selten|eben|trocken|zufrieden|verschieden|folgendermaßen)$/.test(last))return'V';
+  if(/^\p{Lu}/u.test(last))return'N';
+  return/(lich|ig|isch|bar|sam|los|voll|haft|end|iv|ell)$/.test(last)?'A':'O';
+}
 function info(c){
+  const i=baseInfo(c);i.tag=c.pos||i.tag||posOf(c);
+  if(c.gap&&unbr(c.gap)===c.ex&&partsOf(c.gap).length){i.g=c.gap;i.custom=true}
+  i.parts=i.g?partsOf(i.g):[i.ans];
+  if(i.g){i.ans=i.parts.join(' ');i.n=i.parts.length}
+  return i;
+}
+function baseInfo(c){
   const d=CUR[c.ex];
   if(d){const parts=[...d.g.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]);return{g:d.g,ans:parts.join(' '),n:parts.length,base:d.b,tag:d.t,tr:d.tr,note:d.n}}
   const z=cloze(c),base=bare(cleanTerm(c.term).split(/[,;\/]/)[0])||bare(c.term);
   return z?{g:z.q.replace('_____',()=>'['+z.a+']'),ans:z.a,n:1,base,tag:'',note:''}:{g:null,ans:base,n:1,base,tag:'',note:''};
 }
-const gapHTML=i=>esc(i.g).replace(/\[[^\]]+\]/g,'<span class="bl"></span>');
+const gapHTML=i=>{let k=0;return esc(i.g).replace(/\[[^\]]+\]/g,()=>`<span class="bl">${i.n>1?`<sup>${++k}</sup>`:''}</span>`)};
 const fullHTML=i=>esc(i.g).replace(/\[([^\]]+)\]/g,'<b class="hit">$1</b>');
 function plural(term){
   const m=String(term).replace(/\*/g,'').match(/^(der|die|das)\s+(\p{L}[\p{L}-]*), (¨er|¨e|¨|-en|-n|-er|-e|-se|-s|-)(?!\p{L})/u);
@@ -763,7 +789,18 @@ function otherWord(c,typed){
   for(const o of allCards()){if(o.id===c.id)continue;const i=info(o);if(low(bare(i.base))===v||low(i.ans)===v)return o}
 }
 /* returns {s:'ok'|'near'|'bad', why} */
+function gradeParts(vals,i){
+  const rows=i.parts.map((t,k)=>{const v=norm(vals[k]),a=low(v),b=low(t);
+    const st=a&&(a===b||foldUmlaut(a)===foldUmlaut(b))?'ok':a&&(noUml(a)===noUml(b)||dist(a,b)<=(b.length>=10?2:b.length>=4?1:0))?'near':'bad';return{v,t,st}});
+  const ok=rows.filter(r=>r.st==='ok').length;
+  const s=ok===rows.length?'ok':ok>0||rows.every(r=>r.st!=='bad')?'near':'bad';
+  const why=rows.length>1?rows.map((r,k)=>`Gap ${k+1}: ${r.st==='ok'?'✓':r.st==='near'?'≈':'✗'} <b>${esc(r.t)}</b>${r.st==='ok'?'':` (you typed “${esc(r.v||'—')}”)`}`).join('<br>')
+    :s==='ok'?'This is exactly the word in the sentence.':s==='near'?`Small spelling slip: compare <b>${marks(rows[0].v,rows[0].t)}</b> with what you typed.`:'That is not the word in this sentence.';
+  return{s,why};
+}
 function grade(typed,c,i,mode){
+  if(mode==='fill'&&(i.custom||i.n>1))return gradeParts(Array.isArray(typed)?typed:[typed],i);
+  if(Array.isArray(typed))typed=typed.join(' ');
   const v=norm(typed),target=mode==='type'?bare(i.base):i.ans;
   if(!v)return{s:'bad',why:'No answer was given.'};
   const art=mode==='type'?(v.match(ART)||[])[1]:null,w=art?bare(v):v;
@@ -798,7 +835,7 @@ function panel(c,i,res,typed,answer,cls=''){
   <dl><dt>Word</dt><dd><b lang="de">${esc(c.term.replace(/\s*\*/g,''))}</b>${pl?`<br><span class="muted">Plural: ${esc(pl)}</span>`:''}</dd>
   <dt>Meaning</dt><dd>${esc(c.def)}</dd>
   ${i.note?`<dt>Grammar</dt><dd>${esc(i.note)}</dd>`:''}
-  ${c.ex?`<dt>Example</dt><dd lang="de">${i.g?fullHTML(i):esc(c.ex)}${d?`<br><span class="muted" lang="en">${esc(d.tr)}</span>`:trBtn(c.ex)}</dd>`:''}</dl></div>`;
+  ${c.ex?`<dt>Example</dt><dd lang="de">${i.g?fullHTML(i):esc(c.ex)}${d?`<br><span class="muted" lang="en">${esc(d.tr)}</span>`:trBtn(c.ex)}<br>${gBtn(c)}</dd>`:''}</dl></div>`;
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('.tbtn');if(!b)return;e.stopPropagation();e.preventDefault();
@@ -812,11 +849,65 @@ function record(c,res,given,cor,mode,set){
   if(res!=='ok'){S.errs.unshift({t:Date.now(),cid:c.id,term:c.term,def:c.def,ex:c.ex,given,cor,mode,set});S.errs.length=Math.min(S.errs.length,400)}
   save();
 }
-function mcTerms(c,i){
-  const seen=new Set([low(i.base)]),pool=[];
-  for(const o of shuf(allCards())){if(o.id===c.id)continue;const j=info(o);if(seen.has(low(j.base))||o.def===c.def)continue;seen.add(low(j.base));pool.push(j)}
-  const same=pool.filter(j=>j.tag===i.tag),rest=pool.filter(j=>j.tag!==i.tag);
-  return shuf([i.base,...[...same,...rest].slice(0,3).map(j=>j.base)]);
+const gBtn=c=>c.ex?`<button class="gbtn" data-id="${esc(c.id)}">✎ Choose gaps</button>`:'';
+/* words this learner has mixed up with card c, taken from the error log */
+function mixedWith(c,i){
+  const out=new Set(),mine=new Set([low(i.base),low(i.ans),low(c.def)]),cards=allCards().map(o=>[o,info(o)]);
+  for(const e of S.errs){const g=low(e.given);if(!g)continue;
+    if(e.cid===c.id){for(const[o,j]of cards)if(o.id!==c.id&&(low(j.base)===g||low(j.ans)===g||low(o.def)===g))out.add(o.id)}
+    else if(mine.has(g))out.add(e.cid)}
+  return out;
+}
+/* three wrong options: same word type, preferring mix-ups and look-alikes */
+function rivals(c,i,field){
+  const mix=mixedWith(c,i),b=low(bare(i.base)),words=b.split(' ').length;
+  const val=(o,j)=>field==='def'?o.def:j.base,seen=new Set([low(field==='def'?c.def:i.base)]);
+  return allCards().filter(o=>o.id!==c.id&&o.def&&o.def!==c.def).map(o=>{const j=info(o),x=low(bare(j.base));
+      let p=(1-dist(x,b)/Math.max(x.length,b.length,1))*10+Math.random()*4;
+      if(x.slice(0,3)===b.slice(0,3))p+=3;if(x.slice(-3)===b.slice(-3))p+=2;if(x.split(' ').length===words)p+=2;if(mix.has(o.id))p+=100;
+      return{o,j,p}})
+    .filter(r=>r.j.tag===i.tag&&low(r.j.base)!==low(i.base)).sort((x,y)=>y.p-x.p)
+    .map(r=>val(r.o,r.j)).filter(v=>!seen.has(low(v))&&seen.add(low(v))).slice(0,3);
+}
+const mcTerms=(c,i)=>shuf([i.base,...rivals(c,i,'term')]);
+
+/* ---------- choose which words are gapped ---------- */
+function gapEditor(id){
+  const c=allCards().find(x=>x.id===id);if(!c||!c.ex)return toast('Add an example sentence first');
+  const tokens=c.ex.split(/(\p{L}+(?:-\p{L}+)*)/u),i=info(c),on=new Set();
+  if(i.g){let pos=0,inGap=false;const marked=[];for(const ch of i.g){if(ch==='[')inGap=true;else if(ch===']')inGap=false;else{marked[pos++]=inGap}}
+    let at=0;tokens.forEach((t,k)=>{if(k%2&&marked[at])on.add(k);at+=t.length})}
+  modal(`<h3>Choose the gaps</h3><p class="muted">Tap every word you want to fill in. Each one gets its own box.</p><div class="words" lang="de">${tokens.map((t,k)=>k%2?`<button class="wd" data-k="${k}" aria-pressed="${on.has(k)}">${esc(t)}</button>`:esc(t)).join('')}</div>${c.gap?'<div class="row"><button id="grs">Use the automatic gap</button></div>':''}`,'Save',()=>{
+    if(!on.size){toast('No word chosen, nothing changed');return}
+    c.gap=tokens.map((t,k)=>on.has(k)?'['+t+']':t).join('');save();toast('Gaps saved');},1);
+  dlg.querySelectorAll('.wd').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;on.has(k)?on.delete(k):on.add(k);b.setAttribute('aria-pressed',on.has(k))});
+  const r=$('#grs');if(r)r.onclick=()=>{delete c.gap;save();dlg.close();toast('Gaps saved')};
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.gbtn');if(!b)return;e.stopPropagation();e.preventDefault();gapEditor(b.dataset.id)},true);
+
+/* ---------- export ---------- */
+function exportData(sets,fmt){
+  const ex=c=>c.gap&&unbr(c.gap)===c.ex?c.gap:c.ex||'',tr=c=>CUR[c.ex]?.tr||S.tr[c.ex]||'';
+  if(fmt==='json')return JSON.stringify({units:sets.map(s=>({title:s.title,cards:s.cards.map(c=>({term:c.term,def:c.def,ex:ex(c),translation:tr(c),...(c.pos?{pos:c.pos}:{})}))}))},null,1);
+  const cell=x=>String(x||'').replace(/\r?\n/g,' ').replace(/\|/g,'\\|');
+  return sets.map(s=>`# ${s.title}\n\n| Term | Definition | Example | Translation |\n|---|---|---|---|\n`+s.cards.map(c=>`| ${[c.term,c.def,ex(c),tr(c)].map(cell).join(' | ')} |`).join('\n')).join('\n\n')+'\n';
+}
+function openExport(){
+  const sets=S.sets.filter(s=>s.cards.length);let fmt='json';
+  modal(`<h3>Export sets</h3>${sets.map(s=>`<label class="chk"><input type="checkbox" data-x="${esc(s.id)}" checked> <span>${esc(s.title)} (${s.cards.length})</span></label>`).join('')}
+    <div class="row"><button class="fmt" data-f="json" aria-pressed="true">JSON</button><button class="fmt" data-f="md" aria-pressed="false">Markdown</button></div>`,'Download',()=>{
+    const ids=[...dlg.querySelectorAll('[data-x]:checked')].map(x=>x.dataset.x),pick=sets.filter(s=>ids.includes(s.id));
+    if(!pick.length)return toast('Choose at least one set');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportData(pick,fmt)],{type:fmt==='json'?'application/json':'text/markdown'}));
+    a.download=`einsichtlab-${today()}.${fmt}`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  });
+  dlg.querySelectorAll('.fmt').forEach(b=>b.onclick=()=>{fmt=b.dataset.f;dlg.querySelectorAll('.fmt').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+}
+/* umlaut keys typing into the last used box inside `box` */
+function keysFor(box,onType){
+  let last=box.querySelector('input.ans');
+  box.querySelectorAll('input.ans').forEach(f=>f.addEventListener('focus',()=>last=f));
+  box.querySelectorAll('.key').forEach(k=>{k.onmousedown=e=>e.preventDefault();k.onclick=()=>{if(!last||last.disabled)return;last.setRangeText(k.textContent,last.selectionStart,last.selectionEnd,'end');last.focus();onType?.(last)}});
 }
 
 /* ---------- Learn (fill in the blank / multiple choice) ---------- */
@@ -827,7 +918,7 @@ V.play=({id,mode})=>{
   const step=()=>{
     if(n>=Q.length){pg(`<div class="card"><h2>${ok} / ${Q.length} correct</h2><p class="muted">${near} almost · ${Q.length-ok-near} not correct</p>${miss.map(([c,r])=>`<p class="${r}">${r==='near'?'≈':'✗'} <b>${esc(c.term)}</b> – ${esc(c.def)}</p>`).join('')}<div class="row"><button class="pri" id="ag">New round</button><button id="xt">Back to set</button></div></div>`);$('#ag').onclick=()=>go('play',{id,mode});$('#xt').onclick=back;return}
     const c=Q[n],i=info(c);
-    pg(`<div class="card ph"><button id="xt">← Exit</button><div class="bar" style="flex:1;background:var(--soft)"><i style="width:${n/Q.length*100}%"></i></div><b>${n+1}/${Q.length}</b></div><div class="card qs">${i.g?`<div class="cz" lang="de">${gapHTML(i)}</div><p class="muted">Hint: ${esc(defFor(c,i))}${i.n>1?` · ${i.ans.split(' ').length} words`:''}</p>`:`<div class="cz">${esc(c.def)}</div>`}<div id="in"></div></div><div id="fb"></div>`);
+    pg(`<div class="card ph"><button id="xt">← Exit</button><div class="bar" style="flex:1;background:var(--soft)"><i style="width:${n/Q.length*100}%"></i></div><b>${n+1}/${Q.length}</b></div><div class="card qs">${i.g&&!(mode==='mc'&&i.custom)?`<div class="cz" lang="de">${gapHTML(i)}</div><p class="muted">Hint: ${esc(defFor(c,i))}${i.n>1?` · ${i.ans.split(' ').length} words`:''}</p>`:`<div class="cz">${esc(c.def)}</div>`}<div id="in"></div></div><div id="fb"></div>`);
     $('#xt').onclick=back;
     const done=(res,given,answer)=>{
       record(c,res.s,given,answer,mode,s.title);if(res.s==='ok')ok++;else{miss.push([c,res.s]);if(res.s==='near')near++}
@@ -836,15 +927,17 @@ V.play=({id,mode})=>{
     };
     if(mode==='mc'){
       const opts=mcTerms(c,i);
-      $('#in').innerHTML=(i.g?'<p><b>Which word belongs in the gap?</b> <span class="muted">(dictionary forms)</span></p>':'')+opts.map((o,j)=>`<button class="opt" data-v="${esc(o)}" lang="de"><b>${'ABCD'[j]}</b>${esc(o)}</button>`).join('');
+      $('#in').innerHTML=(i.g&&!i.custom?'<p><b>Which word belongs in the gap?</b> <span class="muted">(dictionary forms)</span></p>':'')+opts.map((o,j)=>`<button class="opt" data-v="${esc(o)}" lang="de"><b>${'ABCD'[j]}</b>${esc(o)}</button>`).join('');
       on('.opt',b=>{const v=b.dataset.v,good=v===i.base;app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;x.dataset.v===i.base&&x.classList.add('ok')});if(!good)b.classList.add('bad');
         const o=!good&&otherWord(c,v);
         done(good?{s:'ok',why:i.ans!==i.base?`In the sentence it takes the form <b>${esc(i.ans)}</b>.`:'This is the word the sentence needs.'}:{s:'bad',why:o?`<b>${esc(v)}</b> means “${esc(o.def)}”, which does not fit here.`:'That word does not fit here.'},v,i.base)});
     }else{
-      $('#in').innerHTML=`<input class="ans" id="ai" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${i.g?'Type the missing word':'Type the German term'}">${KEYS()}<div class="row"><button class="pri big-btn" id="chk">Check</button></div>`;
-      const f=$('#ai');kb(f);let over=false;
-      const check=()=>{if(over||!norm(f.value))return;over=true;const m=i.g?'fill':'type',given=norm(f.value);f.disabled=true;$('#chk').hidden=true;done(grade(given,c,i,m),given,m==='type'?bare(i.base):i.ans)};
-      $('#chk').onclick=check;f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};f.focus();
+      const count=i.g?i.n:1;
+      $('#in').innerHTML=Array.from({length:count},(_,k)=>`<input class="ans" ${k?'':'id="ai"'} type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${count>1?'Gap '+(k+1):i.g?'Type the missing word':'Type the German term'}">`).join('')+`${KEYS()}<div class="row"><button class="pri big-btn" id="chk">Check</button></div>`;
+      const fs=[...$('#in').querySelectorAll('input.ans')];keysFor($('#in'));let over=false;
+      const check=()=>{const vals=fs.map(f=>norm(f.value));if(over||!vals.some(Boolean))return;over=true;const m=i.g?'fill':'type',given=vals.filter(Boolean).join(' ');fs.forEach(f=>f.disabled=true);$('#chk').hidden=true;
+        done(grade(count>1?vals:given,c,i,m),given,m==='type'?bare(i.base):i.parts.join(count>1?' … ':' '))};
+      $('#chk').onclick=check;fs.forEach(f=>f.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const empty=fs.find(x=>!x.value.trim());empty&&empty!==f?empty.focus():check()});fs[0].focus();
     }
   };
   step();
@@ -903,17 +996,18 @@ function makeTest(){
   const pool=shuf(testPool()).slice(0,TC.n);if(!pool.length)return toast('No cards in this selection');
   const qs=pool.map((c,k)=>{const i=info(c);let t=types[k%types.length];if(t==='fill'&&!i.g)t='type';const q={c,i,t};
     if(t==='mct')q.opts=mcTerms(c,i),q.a=i.base;
-    else if(t==='mcd'){const seen=new Set([c.def]);for(const o of shuf(allCards())){if(seen.size>3)break;seen.add(o.def)}q.opts=shuf([...seen]);q.a=c.def}
+    else if(t==='mcd')q.opts=shuf([c.def,...rivals(c,i,'def')]),q.a=c.def;
     else q.a=t==='type'?bare(i.base):i.ans;
     return q});
   T={qs,ans:{},res:null,start:Date.now(),limit:TC.time*60};render();scrollTo(0,0);
 }
+const ansText=k=>norm([].concat(T.ans[k]||[]).filter(Boolean).join(' '));
 function submitTest(){
   clearInterval(R.t);
-  T.res=T.qs.map((q,k)=>{const v=norm(T.ans[k]);
+  T.res=T.qs.map((q,k)=>{const v=ansText(k);
     if(q.opts){const good=v===q.a;return{s:good?'ok':'bad',why:good?'You chose the right answer.':!v?'No answer was given.':q.t==='mct'&&otherWord(q.c,v)?`<b>${esc(v)}</b> means “${esc(otherWord(q.c,v).def)}”.`:'That option belongs to another card.'}}
-    return grade(v,q.c,q.i,q.t)});
-  T.res.forEach((r,k)=>{const q=T.qs[k];record(q.c,r.s,norm(T.ans[k]),q.a,'test','Test')});
+    return grade(q.t==='fill'&&q.i.n>1?T.ans[k]||[]:v,q.c,q.i,q.t)});
+  T.res.forEach((r,k)=>{const q=T.qs[k];record(q.c,r.s,ansText(k),q.a,'test','Test')});
   T.secs=Math.round((Date.now()-T.start)/1000);render();scrollTo(0,0);
 }
 V.test=a=>{
@@ -937,17 +1031,18 @@ V.test=a=>{
   if(T.res){
     const n=T.qs.length,ok=T.res.filter(r=>r.s==='ok').length,near=T.res.filter(r=>r.s==='near').length,p=Math.round(ok/n*100);
     pg(`<div class="card score"><h2>${p}%</h2><p><b>${ok} / ${n}</b> correct · ${near} almost · ${n-ok-near} not correct<br><span class="muted">Time: ${Math.floor(T.secs/60)} min ${T.secs%60} s</span></p><div class="row"><button class="pri" id="nw">New test</button><button id="pr">🖨 Print results</button></div></div>`+
-      T.qs.map((q,k)=>`<div class="card"><div class="ulab">Question ${k+1} · ${TL[q.t]}</div>${panel(q.c,q.i,T.res[k],norm(T.ans[k]),q.a)}</div>`).join(''));
+      T.qs.map((q,k)=>`<div class="card"><div class="ulab">Question ${k+1} · ${TL[q.t]}</div>${panel(q.c,q.i,T.res[k],ansText(k),q.t==='fill'&&q.i.n>1?q.i.parts.join(' … '):q.a)}</div>`).join(''));
     $('#nw').onclick=()=>{T=null;render()};$('#pr').onclick=()=>print();return;
   }
   pg(hd('Test',`<b class="chip" id="clk"></b><button id="qt">Quit</button>`,`${T.qs.length} questions`)+T.qs.map((q,k)=>{const{c,i,t}=q;
     const head=t==='mcd'?`<div class="cz" lang="de">${esc(c.term.replace(/\s*\*/g,''))}</div>`:t==='fill'?`<div class="cz" lang="de">${gapHTML(i)}</div><p class="muted">Hint: ${esc(defFor(c,i))}</p>`:`<div class="cz">${esc(defFor(c,i))}</div>`;
-    return`<div class="card qs" data-q="${k}"><div class="ulab">Question ${k+1} · ${TL[t]}</div>${head}${q.opts?q.opts.map((o,j)=>`<button class="topt" data-v="${esc(o)}" aria-pressed="${T.ans[k]===o}"><b>${'ABCD'[j]}</b>${esc(o)}</button>`).join(''):`<input class="ans ti" data-k="${k}" value="${esc(T.ans[k]||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t==='fill'?'Type the missing word':'Type the German term'}">`}</div>`}).join('')+`<div class="card">${KEYS()}<div class="row"><button class="pri big-btn" id="sub">Submit test</button></div></div>`);
+    return`<div class="card qs" data-q="${k}"><div class="ulab">Question ${k+1} · ${TL[t]}</div>${head}${q.opts?q.opts.map((o,j)=>`<button class="topt" data-v="${esc(o)}" aria-pressed="${T.ans[k]===o}"><b>${'ABCD'[j]}</b>${esc(o)}</button>`).join(''):Array.from({length:t==='fill'?i.n:1},(_,p)=>`<input class="ans ti" data-k="${k}" data-p="${p}" value="${esc([].concat(T.ans[k]||[])[p]||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t==='fill'&&i.n>1?'Gap '+(p+1):t==='fill'?'Type the missing word':'Type the German term'}">`).join('')+KEYS()}</div>`}).join('')+`<div class="card"><div class="row"><button class="pri big-btn" id="sub">Submit test</button></div></div>`);
   on('.topt',b=>{const card=b.closest('[data-q]');T.ans[card.dataset.q]=b.dataset.v;card.querySelectorAll('.topt').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  let last=null;app.querySelectorAll('.ti').forEach(f=>{f.oninput=()=>T.ans[f.dataset.k]=f.value;f.onfocus=()=>last=f});
-  on('.key',k=>{if(!last)return;last.setRangeText(k.textContent,last.selectionStart,last.selectionEnd,'end');last.focus();T.ans[last.dataset.k]=last.value});
+  const store=f=>{const k=f.dataset.k;(T.ans[k]=[].concat(T.ans[k]||[]))[f.dataset.p]=f.value};
+  app.querySelectorAll('.ti').forEach(f=>f.oninput=()=>store(f));
+  app.querySelectorAll('[data-q]').forEach(box=>keysFor(box,store));
   $('#qt').onclick=()=>modal('<p>Quit this test? Your answers will be lost.</p>','Quit',()=>{T=null;render()});
-  $('#sub').onclick=()=>{const open=T.qs.filter((q,k)=>!norm(T.ans[k])).length;open?modal(`<p>${open} question(s) unanswered. Submit anyway?</p>`,'Submit',submitTest):submitTest()};
+  $('#sub').onclick=()=>{const open=T.qs.filter((q,k)=>!ansText(k)).length;open?modal(`<p>${open} question(s) unanswered. Submit anyway?</p>`,'Submit',submitTest):submitTest()};
   const tick=()=>{const e=$('#clk');if(!e)return;if(!T.limit){e.textContent='No time limit';return}const left=Math.max(0,T.limit-Math.floor((Date.now()-T.start)/1000));e.textContent=`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;if(!left){clearInterval(R.t);dlg.open&&dlg.close();submitTest()}};tick();if(T.limit&&!T.res)R.t=setInterval(tick,500);
 };
 
