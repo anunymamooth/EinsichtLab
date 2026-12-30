@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EinsichtLab</title>
+<style>
+:root{--bg:#f3fafb;--card:#fff;--ink:#163847;--muted:#5b7782;--line:#dcebee;--accent:#047c94;--soft:#dff4f5;--on:#fff;--bad:#c6453d;--ok:#18805a;--hero:linear-gradient(130deg,#036b86,#0891a5 55%,#12a594)}
+:root[data-theme=night]{--bg:#09132b;--card:#121f40;--ink:#edf3ff;--muted:#a3b3d4;--line:#263a64;--accent:#5ee0c4;--soft:#173a55;--on:#06182a;--bad:#ff938c;--ok:#6fe0a8;--hero:linear-gradient(130deg,#2b2a78,#155e86 55%,#11806f)}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:500 15px/1.55 Inter,system-ui,sans-serif;min-height:100vh;background:var(--bg)}
+h2,h3,header b,.big{font-family:Palatino,"Palatino Linotype",Georgia,serif;margin:0 0 8px}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 16px}
+button{cursor:pointer;font-weight:650;transition:transform .14s,border-color .14s}button:hover{border-color:var(--accent);transform:translateY(-1px)}
+input,textarea{width:100%}:focus-visible{outline:3px solid var(--accent)}
+.pri,[aria-current=page],[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.wrap{max-width:860px;margin:auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:5;background:var(--card);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header{display:flex;gap:8px;align-items:center;padding-top:8px}header b{font-size:22px;margin:0 auto 0 0}
+nav{display:flex;gap:2px;overflow-x:auto;padding-top:6px;padding-bottom:8px;scrollbar-width:none}nav button{white-space:nowrap;border:0;background:none}nav [aria-current=page]{background:var(--soft);color:var(--accent)}
+main{padding-top:24px;padding-bottom:60px}main>*{margin-bottom:14px;animation:in .25s both}main>p{background:var(--card);border-radius:12px;padding:8px 14px;width:fit-content}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 28px rgba(0,40,70,.12);backdrop-filter:blur(8px)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.grid b{display:block;font:700 28px Palatino,serif;color:var(--accent)}
+.grid>button{min-height:80px;text-align:left}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.muted,small{color:var(--muted)}
+.flip{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;width:100%;min-height:330px;text-align:center;animation:turn .3s}.flip .big{font-size:clamp(26px,6vw,40px)}
+.bar{height:5px;border-radius:5px;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.center{justify-content:center}.opt{display:block;width:100%;text-align:left;margin-top:8px}.ok{color:var(--ok)}.bad,mark{color:var(--bad)}mark{background:none;text-decoration:underline wavy}
+dialog{color:var(--ink);background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:18px;width:min(420px,92vw)}
+@keyframes in{from{opacity:0;translate:0 6px}}@keyframes turn{from{transform:rotateX(70deg);opacity:.3}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wrap{max-width:1040px}
+header{display:flex;flex-wrap:wrap;column-gap:16px;padding-top:10px}.logo{display:flex;align-items:center;gap:9px;margin-right:auto;border:0;background:none;padding:0;font:800 20px Inter,system-ui,sans-serif}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#4255ff,#17c3b2);display:grid;place-items:center;color:#fff}header nav{order:3;width:100%;min-width:0}#lang,#theme{min-width:46px;padding:8px}
+@media(min-width:1000px){header{flex-wrap:nowrap}header nav{order:0;width:auto;margin-right:auto}.logo{margin-right:0}}
+.hero{background:var(--hero);color:#fff;border-radius:22px;padding:clamp(22px,5vw,36px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#fff;opacity:.1;right:-50px;top:-70px}
+.hero h1{font-size:clamp(24px,4.5vw,34px);line-height:1.2;margin:0 0 8px;max-width:520px}.hero .row{margin-top:18px}.hero button{color:#fff;background:#ffffff2e;border-color:#ffffff55}.hero .main{background:#fff;color:#04657a}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}.stats b{display:block;font-size:26px}
+.units{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr))}.units .card{border-top:4px solid var(--accent)}.units button{background:var(--soft);color:var(--accent);border:0;padding:8px 14px}.units .pri{background:var(--accent);color:var(--on)}
+input[type=checkbox]{min-height:0}
+/* sea and aurora */
+:root{--bg:#e9fcfb;--accent:#007b91;--soft:#d5f7f5;--line:#c5ecec;--card:#ffffffe8;--hink:#043f52;
+--page:radial-gradient(circle at 88% 0,#fff6bd 0,#fffbe399 14%,transparent 40%),linear-gradient(#d2f4ff,#eafffc 40%,#b9f3ec 75%,#86e6e3);
+--hero:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20800%20120%27%20width%3D%27800%27%20height%3D%27120%27%3E%3Cpath%20d%3D%27M0%2060Q100%2020%20200%2060T400%2060T600%2060T800%2060V120H0Z%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.6%27/%3E%3C/svg%3E") bottom/400px 60px repeat-x,radial-gradient(circle at 90% 5%,#fffef2 0,#fff3a8cc 10%,transparent 38%),linear-gradient(135deg,#d9fffa,#83ebe6 50%,#35cbe0);--sea:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20800%20120%27%20width%3D%27800%27%20height%3D%27120%27%3E%3Cpath%20d%3D%27M0%2060Q100%2020%20200%2060T400%2060T600%2060T800%2060V120H0Z%27%20fill%3D%27%2335c9d6%27%20opacity%3D%27.28%27/%3E%3C/svg%3E")}
+:root[data-theme=night]{--bg:#130c33;--accent:#c4a8ff;--soft:#32246a;--line:#493a85;--card:#1e1548e0;--on:#160b33;--hink:#fff;
+--page:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%20600%27%20width%3D%27600%27%20height%3D%27600%27%3E%3Ccircle%20cx%3D%27261%27%20cy%3D%27367%27%20r%3D%271.2%27%20fill%3D%27white%27%20opacity%3D%27.7%27/%3E%3Ccircle%20cx%3D%27542%27%20cy%3D%2729%27%20r%3D%270.8%27%20fill%3D%27white%27%20opacity%3D%27.7%27/%3E%3C/svg%3E"),radial-gradient(ellipse 80% 35% at 20% 18%,#8b4be880,transparent),radial-gradient(ellipse 70% 30% at 85% 42%,#2fd9ad55,transparent),radial-gradient(ellipse 90% 40% at 50% 85%,#c04fd04d,transparent),linear-gradient(160deg,#0d0a2b,#24125a 55%,#160d3c);
+--hero:radial-gradient(ellipse at 75% 20%,#43e8b699,transparent 60%),radial-gradient(ellipse at 15% 90%,#d25cd8aa,transparent 60%),linear-gradient(125deg,#2a1670,#5b2fa8 55%,#1d5f86)}
+body{background:none}body::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--page);background-color:var(--bg)}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;z-index:-1;background:var(--sea) repeat-x bottom/600px 90px;animation:sea 16s linear infinite}
+.hero{background:var(--hero);color:var(--hink);padding-bottom:64px;box-shadow:0 12px 34px #0b6d8a2e}.hero::after{display:none}
+.hero button{color:var(--hink);background:#ffffff66;border-color:#ffffff99}:root[data-theme=night] .hero button{background:#ffffff26;border-color:#ffffff55}.hero .main,:root[data-theme=night] .hero .main{background:#fff;color:#24155c}
+.card{backdrop-filter:none}
+.stage{perspective:1400px;touch-action:pan-y}.flip{position:relative;min-height:340px;cursor:pointer;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);user-select:none}.flip.turn{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center;overflow:auto;backface-visibility:hidden;-webkit-backface-visibility:hidden}.face+.face{transform:rotateX(180deg)}
+.bar i{transition:width .3s}
+@keyframes sea{to{background-position-x:600px}}
+:root[data-theme=night]{--bg:#081433;--accent:#4fe3c1;--soft:#12395a;--line:#23507a;--card:#0e1f45e6;--on:#04202a;--hink:#fff;--sea:none;
+--hero:radial-gradient(ellipse at 80% 15%,#16e79a80,transparent 55%),radial-gradient(ellipse at 10% 100%,#3b2f9e99,transparent 60%),linear-gradient(125deg,#0d1b4c,#12507a 55%,#11827f);
+--page:radial-gradient(ellipse 85% 38% at 22% 15%,#14e89a40,transparent),radial-gradient(ellipse 80% 35% at 85% 55%,#19c3d440,transparent),linear-gradient(165deg,#070c24,#0e2150 50%,#0c3a50)}
+:root[data-theme=night] .hero button{background:#ffffff24;color:#fff;border-color:#ffffff55}:root[data-theme=night] .hero .main{background:#fff;color:#0b2a55}
+.face{justify-content:safe center;padding:24px}.face .big{font-size:clamp(40px,8vw,68px);line-height:1.15}.face .big+p,.face p{font-size:clamp(20px,2.8vw,26px);margin:4px 0}
+.face:has(p) .big{font-size:clamp(22px,3.6vw,34px)}
+/* ===== v2/v3 layout: left sidebar, Quizlet-style ===== */
+#side{position:fixed;inset:0 auto 0 0;width:250px;z-index:20;display:flex;flex-direction:column;gap:2px;padding:14px 12px;background:var(--card);border-right:1px solid var(--line);overflow:auto;backdrop-filter:blur(14px)}
+#side .logo{margin:2px 4px 14px}#side nav{display:flex;flex-direction:column;overflow:visible;padding:0;gap:2px}
+#side nav button,#side .fl{display:flex;align-items:center;gap:12px;width:100%;justify-content:flex-start;text-align:left;border:0;background:none;padding:9px 12px;min-height:40px;border-radius:12px}
+#side .fl{font-size:14px;font-weight:550}#side nav button:hover,#side .fl:hover{background:var(--soft);transform:none}#side .fl[aria-current=page]{background:var(--soft);color:var(--ink)}
+#side h4{margin:18px 12px 4px;font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center}#side h4 button{min-height:26px;width:26px;padding:0;border-radius:8px}
+.sp{flex:1}.top{margin-left:250px;display:flex;gap:10px;align-items:center;padding:12px 28px}#mb{display:none;padding:8px}
+.sb{position:relative;flex:1;max-width:620px}.sb>svg{position:absolute;left:14px;top:13px;color:var(--muted)}.sb input{padding-left:40px;border-radius:99px}
+#sr{display:none;position:absolute;top:50px;left:0;right:0;max-height:60vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px #0003;padding:6px}
+#sr button{display:grid;grid-template-columns:28px 1fr;width:100%;text-align:left;border:0;background:none;gap:0 8px;padding:6px 10px}#sr small{grid-column:2;color:var(--muted)}
+#app{margin:0 0 0 250px;max-width:none;padding:22px 28px 80px}.pg{max-width:1100px}.pg>*{margin-bottom:14px;animation:in .25s both}
+.ph{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ph h2{margin:0;font-size:26px}.ph .row{margin:0}
+.sec{background:var(--card);width:fit-content;border-radius:12px;padding:6px 14px;margin:18px 0 10px}
+.sets{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.sc{cursor:pointer;transition:transform .14s,border-color .14s}.sc:hover{transform:translateY(-2px);border-color:var(--accent)}.sc h3{margin:0 0 8px;overflow-wrap:anywhere}.sc .th{width:100%;height:110px;object-fit:cover;border-radius:12px;margin-bottom:8px}
+.chip{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--ink);margin:0 4px 4px 0}
+.card.tabs{display:flex;gap:6px;padding:8px;flex-wrap:wrap}.tabs button{border:0;background:none}.tabs [aria-current=page]{background:var(--accent);color:var(--on)}
+.tr{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:12px;align-items:center}.card.tr{padding:12px 18px}
+.er{display:grid;grid-template-columns:24px 1fr 1fr 1.4fr 92px;gap:8px;align-items:start}.er>b{padding-top:10px}.er textarea{resize:vertical}
+.cz{font:600 clamp(20px,2.6vw,27px)/1.55 Palatino,Georgia,serif;margin-bottom:10px}.cz2{font:500 18px/2 Palatino,Georgia,serif}.bl{display:inline-block;min-width:110px;border-bottom:3px solid var(--accent);margin:0 4px}
+.gp{width:auto;min-height:30px;padding:0 8px;display:inline-block;border-radius:8px;min-width:72px;font-size:16px}.gp.ok{border-color:var(--ok)}.gp.bad{border-color:var(--bad)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}.opt{font-size:17px;display:flex;align-items:center;text-align:left;width:100%}.opt b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--soft);margin-right:12px;font-size:14px}
+.face p{font-size:clamp(15px,2vw,19px)}.face .big{font-size:clamp(34px,6vw,56px)}.face:has(p) .big{font-size:clamp(26px,4vw,40px)}
+.rd{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}aside.card{position:sticky;top:78px}.rd aside .tr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.art{font-size:17px;line-height:1.8}.art img{max-width:100%;height:auto;border-radius:12px}.art figure{margin:18px 0}.art figcaption{font-size:13px;color:var(--muted)}.art a,.pg a{color:var(--accent)}.art h2,.art h3{margin:22px 0 8px}.art [contenteditable]:focus{outline:none}
+.art mark.hl{background:#ffe27a;color:#3a2a00;text-decoration:none;border-radius:4px;padding:0 2px}#body[contenteditable=true]{outline:2px dashed var(--accent);outline-offset:6px}
+#fab{display:none;position:fixed;z-index:40;box-shadow:0 8px 24px #0004}#toast{display:none;position:fixed;z-index:50;bottom:24px;left:50%;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px}
+dialog.w{width:min(660px,94vw)}.pz{min-height:140px;max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px}.pz:empty::before{content:attr(data-ph);color:var(--muted)}.pz img{max-width:100%}
+.dz{border:2px dashed var(--accent);border-radius:16px;padding:24px 16px;text-align:center;cursor:pointer;background:var(--soft);transition:transform .14s,background .14s}
+.dz.over{transform:scale(1.01);background:color-mix(in srgb,var(--accent) 18%,var(--card))}
+.pv{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:8px;font-size:13px;background:var(--card)}
+.pv div{padding:4px 0;border-bottom:1px solid var(--line)}.pv div:last-child{border:0}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}label{display:block;margin-top:8px;font-size:13px;color:var(--muted)}label input,label textarea{margin-top:4px;color:var(--ink)}
+@media(max-width:1100px){.rd{grid-template-columns:1fr}aside.card{position:static}}
+@media(max-width:860px){#side{translate:-100%;transition:translate .2s}body.open #side{translate:0;box-shadow:0 0 60px #0006}.top{margin-left:0;padding:10px 14px}#app{margin:0;padding:16px 14px 80px}#mb{display:grid}#cr{padding:8px 12px}.tr,.er{grid-template-columns:1fr}}
+#lk .card{margin:8px 0}
+/* ===== Morning: cream, rose-gold and taupe ===== */
+:root[data-theme=morning]{--bg:#fff6f0;--card:#fffdfb;--ink:#3a2f2a;--muted:#7d6d64;--line:#efddd0;--accent:#9c5f43;--soft:#f8e9df;--on:#fff;--bad:#b3402f;--ok:#4f7a4a;--hink:#3a2a22;--sea:none;--serif:"Cormorant Garamond",Didot,"Bodoni 72","Bodoni MT",Palatino,Georgia,serif;
+--page:radial-gradient(ellipse at 92% -5%,#fbe3d3 0,transparent 45%),radial-gradient(ellipse at 0 100%,#f7e4d7 0,transparent 50%),linear-gradient(180deg,#fff8f3,#fff3ea);
+--hero:radial-gradient(circle at 88% 12%,#fff4ea 0,transparent 42%),linear-gradient(135deg,#f6dfd0,#ebc7ae 55%,#dca98b)}
+:root[data-theme=morning] body::after{display:none}
+:root[data-theme=morning] h2,:root[data-theme=morning] h3,:root[data-theme=morning] .big,:root[data-theme=morning] .cz,:root[data-theme=morning] .hero h1,:root[data-theme=morning] .stats b{font-family:var(--serif)}
+:root[data-theme=morning] .ph h2,:root[data-theme=morning] .hero h1{text-transform:uppercase;letter-spacing:.07em;font-weight:500}
+:root[data-theme=morning] .ph h2{font-size:28px}:root[data-theme=morning] .hero h1{font-size:clamp(24px,4vw,34px);font-weight:600}
+:root[data-theme=morning] .sec{text-transform:uppercase;letter-spacing:.12em;font-size:14px;background:none;padding:6px 2px;border-bottom:1px solid var(--line);border-radius:0;width:100%}
+:root[data-theme=morning] .ph .muted,:root[data-theme=morning] .sc .muted{font-style:italic;font-weight:400}
+:root[data-theme=morning] .card{border-radius:20px;box-shadow:0 8px 28px #b8896a22}
+:root[data-theme=morning] #side{background:#fffaf6f2}:root[data-theme=morning] .top{background:#fffaf6f2}
+:root[data-theme=morning] .pri,:root[data-theme=morning] .hero .main,:root[data-theme=morning] [aria-pressed=true]{background:#a9684a;border-color:#a9684a;color:#fff}
+:root[data-theme=morning] #side nav [aria-current=page],:root[data-theme=morning] #side .fl[aria-current=page]{background:#f6e2d4;color:#7a3f27}
+:root[data-theme=morning] .bar i{background:#c58d6e}
+:root[data-theme=morning] .hero{color:var(--hink);border:1px solid #f0d6c4;box-shadow:0 14px 36px #b8896a2e}
+:root[data-theme=morning] .hero::after{display:block;content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;border:2px solid #fff8;box-shadow:0 0 0 22px #ffffff26,0 0 0 44px #ffffff18;opacity:1;background:none}
+:root[data-theme=morning] .hero button{background:#fffdfb;color:#3a2a22;border-color:#ecd3c2}
+:root[data-theme=morning] .art mark.hl{background:#f5e0b0;color:#4a3410}
+:root[data-theme=morning] .chip{background:#f8e9df;color:#6b4a3a}
+#th.seg{display:flex;gap:4px;margin:6px 2px 2px;padding:4px;border:1px solid var(--line);border-radius:14px}#th.seg button{flex:1;min-height:34px;padding:4px 2px;font-size:12px;border:0;border-radius:10px;background:none;white-space:nowrap}
+#th.seg [aria-pressed=true]{background:var(--accent);color:var(--on)}
+:root[data-theme=morning] .logo i{background:linear-gradient(135deg,#f0b4aa,#cf7a80)}
+/* ===== v4: larger text, icons, unit cards, feedback, match, test ===== */
+body{font-size:17px}
+#side{width:272px}.top{margin-left:272px}#app{margin-left:272px}
+#side .logo{font-size:23px}
+#side nav button{font-size:19px;font-weight:650;min-height:50px;padding:6px 10px;gap:14px}
+#side .fl{font-size:17px}#side h4{font-size:13px}#th.seg button{font-size:14px}
+.ico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--accent)}
+#side [aria-current=page] .ico{background:var(--accent);color:var(--on)}
+#side .fl .ico{width:30px;height:30px;border-radius:9px}
+#mb .ico{background:none;width:26px;height:26px}
+.chip{font-size:14px}.muted{font-size:15.5px}.face p{font-size:clamp(18px,2.2vw,22px)}
+.big-btn{font-size:18px;min-height:52px;padding:10px 26px}
+input.ans{font-size:20px}
+.units h3{font-size:26px;margin:2px 0 4px}.units .bar{height:8px;background:var(--soft);margin:12px 0 4px}
+.units .row button{flex:1;min-width:66px}
+.ulab{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.fbk{border:2px solid;border-radius:18px;padding:18px 20px;background:var(--card);font-size:18px;line-height:1.65;margin-top:10px}
+.fbk.ok{border-color:var(--ok);color:var(--ink)}.fbk.near{border-color:#b7791f;color:var(--ink)}.fbk.bad{border-color:var(--bad);color:var(--ink)}
+.fbk h3{font-size:25px;margin:0 0 6px}.fbk.ok>h3{color:var(--ok)}.fbk.near>h3{color:#a86b12}.fbk.bad>h3{color:var(--bad)}
+:root[data-theme=night] .fbk.near>h3{color:#ffcf70}
+.fbk p{margin:6px 0 12px}.fbk u{text-decoration-thickness:3px}
+.vs{display:grid;grid-template-columns:max-content 1fr;gap:2px 16px;margin:6px 0}.vs span{color:var(--muted)}
+.fbk dl{display:grid;grid-template-columns:110px 1fr;gap:8px 14px;margin:0;border-top:1px solid var(--line);padding-top:12px}
+.fbk dt{font-weight:800;color:var(--muted);font-size:15px}.fbk dd{margin:0}
+b.hit{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.trw .tbtn{min-height:34px;padding:2px 14px;font-size:14px;border-radius:99px;background:var(--soft);color:var(--accent);margin-top:6px}
+.tm{font-style:normal;margin:6px 0 0;font-size:16px;color:var(--ink)}.face .tm{font-size:17px;max-width:640px}
+.tr i{display:block}
+button[aria-pressed=true].pick{font-weight:750}
+.mgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.mtile{min-height:110px;font-size:18px;box-shadow:0 6px 18px #0001}.mtile.term{font-family:Palatino,Georgia,serif;font-size:20px}
+.mtile.gone{visibility:hidden}.mtile.shake{animation:shake .35s;border-color:var(--bad)}
+@keyframes shake{25%{translate:-7px 0}75%{translate:7px 0}}
+.topt{display:flex;align-items:center;width:100%;text-align:left;margin-top:8px;font-size:18px}
+.topt b{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--soft);color:var(--ink);margin-right:12px;font-size:14px}
+.topt[aria-pressed=true]{border:2px solid var(--accent);background:var(--soft);color:var(--ink)}.topt[aria-pressed=true] b{background:var(--accent);color:var(--on)}
+label.chk{display:flex;gap:10px;align-items:center;font-size:17px;color:var(--ink)}label.chk input{width:20px;height:20px;margin:0}
+input[type=range]{margin:6px 0 14px;padding:0}
+.score h2{font-size:52px;margin:0}
+@media(max-width:860px){.top,#app{margin-left:0}.fbk dl{grid-template-columns:1fr;gap:2px}.fbk dd{margin-bottom:8px}.mgrid{grid-template-columns:1fr 1fr;gap:8px}.mtile{min-height:88px;font-size:15px;padding:6px;overflow-wrap:anywhere}.mtile.term{font-size:16px}}
+@media print{#side,.top,#fab,#toast,body::after,body::before,.score .row{display:none!important}#app{margin:0;padding:0}.card{box-shadow:none;break-inside:avoid}.pg>*{animation:none}}
+dialog summary{cursor:pointer;margin-top:10px;font-weight:650;color:var(--accent)}dialog pre.pv{white-space:pre-wrap;font-size:13px}
+</style></head><body>
+<aside id="side"><button class="logo" id="logo"><i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></i>EinsichtLab</button><nav id="nav"></nav><h4>Folders <button id="nfo" aria-label="New folder">+</button></h4><div id="fls"></div><span class="sp"></span><button class="fl" id="lg"></button><div class="seg" id="th"></div></aside>
+<div class="top"><button id="mb" aria-label="Menu"></button><div class="sb"><input id="q" placeholder="Search sets, terms, folders, news…" autocomplete="off"><div id="sr"></div></div><span class="sp"></span><button class="pri" id="cr">+ Create</button></div>
+<main class="wrap" id="app"></main><dialog id="dlg"></dialog><button id="fab" class="pri">＋ Flashcard</button><div id="toast"></div>
+<script type="application/json" id="data">
+{"units":[
+{"id":"u1","title":"Unit 1: Freunde","words":[
+{"id":"u1-1","word":"die Herkunft","en":"origin","example":"Obwohl sie in Deutschland aufgewachsen ist, spricht sie oft über ihre vietnamesische Herkunft."},
+{"id":"u1-2","word":"das Motiv, -e","en":"motive; motif","example":"Die Polizei versucht noch immer herauszufinden, was das Motiv für die Tat gewesen sein könnte."},
+{"id":"u1-3","word":"entwerfen, entwarf, hat entworfen","en":"design, sketch","example":"Die Architektin hat ein Gebäude entworfen, das sich harmonisch in die Landschaft einfügt."},
+{"id":"u1-4","word":"kommentieren","en":"to comment (on)","example":"Der Minister wollte die Ergebnisse der Wahl zunächst nicht öffentlich kommentieren."},
+{"id":"u1-5","word":"die Alternative","en":"alternative","example":"Wenn die Bahn ausfällt, bleibt uns als Alternative nur, mit dem Auto zu fahren."},
+{"id":"u1-6","word":"die Aufzählung","en":"enumeration","example":"In seiner Rede folgte eine lange Aufzählung aller Probleme, die noch gelöst werden müssen."},
+{"id":"u1-7","word":"die Einschränkung, -en","en":"limitation, restriction","example":"Ich kann dem Vorschlag zustimmen, allerdings nur mit der Einschränkung, dass die Kosten nicht steigen."},
+{"id":"u1-8","word":"der Geschmack, \"e","en":"taste, flavour","example":"Die Wohnung ist mit viel Geschmack eingerichtet, ohne dabei teuer zu wirken."},
+{"id":"u1-9","word":"denselben (derselbe) *","en":"the same","example":"Seit Jahren machen wir jeden Sommer in demselben kleinen Dorf am Meer Urlaub."},
+{"id":"u1-10","word":"die Neuigkeit","en":"piece of news","example":"Die Neuigkeit von ihrer Verlobung verbreitete sich im Freundeskreis wie ein Lauffeuer."},
+{"id":"u1-11","word":"die Umfrage, -n","en":"survey","example":"Laut einer aktuellen Umfrage wünschen sich viele junge Menschen mehr Zeit für Freunde."},
+{"id":"u1-12","word":"bezeichnen","en":"to call, designate","example":"Kritiker bezeichnen den Roman als eines der wichtigsten Bücher des Jahrzehnts."},
+{"id":"u1-13","word":"verstehen unter + D","en":"to interpret sth by sth","example":"Jeder versteht unter einer guten Freundschaft etwas anderes, je nach seinen Erfahrungen."},
+{"id":"u1-14","word":"in Auftrag geben","en":"to order, to commission (ask sb else to do sth)","example":"Die Stadtverwaltung hat ein Gutachten in Auftrag gegeben, um die Verkehrslage zu prüfen."},
+{"id":"u1-15","word":"Daten erfassen / auswerten *","en":"to collect / analyse data","example":"Nachdem alle Daten erfasst worden sind, müssen sie sorgfältig ausgewertet werden."},
+{"id":"u1-16","word":"die Erdbevölkerung","en":"world population","example":"Die Erdbevölkerung ist in den letzten hundert Jahren außerordentlich schnell gewachsen."},
+{"id":"u1-17","word":"der Fakt, -en","en":"fact","example":"Es ist ein Fakt, dass regelmäßiger Kontakt eine Freundschaft lebendig hält."},
+{"id":"u1-18","word":"die Anfrage / anfragen","en":"inquiry / to inquire","example":"Auf unsere Anfrage hin teilte das Unternehmen mit, dass keine Stellen mehr frei seien."},
+{"id":"u1-19","word":"die Redensart","en":"saying, idiom","example":"„Aller Anfang ist schwer“ ist eine Redensart, die man Lernenden oft zur Ermutigung sagt."},
+{"id":"u1-20","word":"ermöglichen","en":"make possible","example":"Das Stipendium ermöglichte es ihm, zwei Semester lang im Ausland zu studieren."},
+{"id":"u1-21","word":"vernetzt sein","en":"to be connected, networked","example":"Wer heutzutage beruflich gut vernetzt ist, erfährt früher von neuen Möglichkeiten."},
+{"id":"u1-22","word":"mittlerweile","en":"by now, in the meantime","example":"Er war früher sehr schüchtern, aber mittlerweile hält er sogar Vorträge vor großem Publikum."},
+{"id":"u1-23","word":"die Ankündigung / ankündigen","en":"announcement","example":"Die überraschende Ankündigung des Chefs sorgte unter den Mitarbeitern für große Unruhe."},
+{"id":"u1-24","word":"der Eindruck, \"e","en":"impression","example":"Beim ersten Treffen machte er den Eindruck, als wäre er sehr zurückhaltend."},
+{"id":"u1-25","word":"die Gesprächsrunde, -n","en":"round of talks","example":"In der Gesprächsrunde diskutierten Experten darüber, wie soziale Medien Freundschaften verändern."},
+{"id":"u1-26","word":"die Verwirrung (Sg.) *","en":"confusion","example":"Um Verwirrung zu vermeiden, sollten alle Änderungen rechtzeitig bekannt gegeben werden."},
+{"id":"u1-27","word":"auffallen","en":"to stand out, be noticed","example":"Erst beim zweiten Lesen fiel mir auf, dass in dem Vertrag eine wichtige Angabe fehlte."},
+{"id":"u1-28","word":"oberflächlich","en":"superficial, shallow (xã giao)","example":"Viele Kontakte im Internet bleiben oberflächlich, weil man sich kaum persönlich trifft."},
+{"id":"u1-29","word":"anvertrauen","en":"to entrust, confide","example":"Nur meiner besten Freundin würde ich ein so persönliches Geheimnis anvertrauen."},
+{"id":"u1-30","word":"jdm etwas ausmachen","en":"to bother sb","example":"Es macht mir überhaupt nichts aus, am Wochenende zu arbeiten, solange ich dafür freibekomme."},
+{"id":"u1-31","word":"das Bedürfnis, -se","en":"need","example":"Viele Menschen haben das Bedürfnis, nach einem anstrengenden Tag allein zu sein."},
+{"id":"u1-32","word":"die Dankbarkeit (Sg)","en":"gratitude","example":"Aus Dankbarkeit für ihre Unterstützung lud er die ganze Familie zum Essen ein."},
+{"id":"u1-33","word":"der Komiker","en":"comedian","example":"Der bekannte Komiker versteht es, auch ernste Themen auf humorvolle Weise anzusprechen."},
+{"id":"u1-34","word":"der Lebensabschnitt, -e = die Lebensphase, -n","en":"phase of life, period","example":"Der Umzug in eine andere Stadt markierte für sie den Beginn eines neuen Lebensabschnitts."},
+{"id":"u1-35","word":"befreundet sein mit","en":"to be friends with","example":"Wir sind seit unserer Schulzeit befreundet, auch wenn wir uns heute seltener sehen."},
+{"id":"u1-36","word":"der Altersunterschied, -e *","en":"age difference","example":"Trotz eines Altersunterschieds von fast zwanzig Jahren verstehen sich die beiden hervorragend."},
+{"id":"u1-37","word":"der Einblick, -e","en":"view, insight","example":"Die Dokumentation gewährt einen spannenden Einblick in den Alltag junger Ärzte."},
+{"id":"u1-38","word":"die Folie, -n","en":"slide; foil","example":"Auf der letzten Folie sind die wichtigsten Ergebnisse noch einmal zusammengefasst."},
+{"id":"u1-39","word":"das Inhaltsverzeichnis, -se","en":"table of contents","example":"Bevor ich ein Fachbuch kaufe, werfe ich zuerst einen Blick in das Inhaltsverzeichnis."},
+{"id":"u1-40","word":"der Konkurrent, -en / die Konkurrenzanalyse *","en":"competitor / competitor analysis","example":"Das Unternehmen beobachtet genau, welche Preise die Konkurrenten für ähnliche Produkte verlangen."},
+{"id":"u1-41","word":"der Übergang, \"e","en":"transition, crossing","example":"Vielen Jugendlichen fällt der Übergang von der Schule ins Berufsleben nicht leicht."},
+{"id":"u1-42","word":"erwähnen","en":"to mention","example":"Sie erwähnte nebenbei, dass sie im nächsten Jahr ins Ausland ziehen wolle."},
+{"id":"u1-43","word":"abenteuerlustig","en":"adventurous","example":"Weil er so abenteuerlustig ist, reist er am liebsten ohne festen Plan."},
+{"id":"u1-44","word":"außergewöhnlich","en":"extraordinary, unusual","example":"Die Künstlerin verfügt über die außergewöhnliche Fähigkeit, Gefühle in Farben auszudrücken."},
+{"id":"u1-45","word":"extrovertiert / introvertiert *","en":"extroverted / introverted","example":"Während extrovertierte Menschen in Gesellschaft Energie tanken, ziehen sich introvertierte gern zurück."},
+{"id":"u1-46","word":"nachdenklich","en":"thoughtful, pensive","example":"Der Film endet auf eine Weise, die die Zuschauer sehr nachdenklich zurücklässt."},
+{"id":"u1-47","word":"risikofreudig","en":"risk-taking","example":"Wer ein eigenes Unternehmen gründen will, sollte bis zu einem gewissen Grad risikofreudig sein."},
+{"id":"u1-48","word":"rücksichtslos / rücksichtsvoll *","en":"inconsiderate / considerate","example":"Anstatt sich rücksichtslos vorzudrängeln, sollte man rücksichtsvoll mit anderen umgehen."},
+{"id":"u1-49","word":"die Auswertung","en":"analysis, evaluation","example":"Die Auswertung der Ergebnisse zeigt, dass die meisten Befragten mit ihrem Leben zufrieden sind."},
+{"id":"u1-50","word":"die Rückseite, -n","en":"back side","example":"Bitte notieren Sie Ihren Namen und Ihre Anschrift auf der Rückseite des Formulars."},
+{"id":"u1-51","word":"die Vorderseite, -n","en":"front side","example":"Auf der Vorderseite der Postkarte war der Hafen abgebildet, in dem wir uns kennengelernt hatten."},
+{"id":"u1-52","word":"bewerten","en":"to evaluate, rate","example":"Es ist schwierig, die Qualität einer Freundschaft objektiv zu bewerten."},
+{"id":"u1-53","word":"gestalten","en":"to design, shape","example":"Die Studierenden durften den Ablauf der Veranstaltung nach eigenen Vorstellungen gestalten."},
+{"id":"u1-54","word":"entstehen","en":"to arise, come into being","example":"Aus einer zufälligen Begegnung im Zug entstand eine Freundschaft, die bis heute anhält."},
+{"id":"u1-55","word":"der Kontakt ist abgerissen *","en":"contact was lost","example":"Nachdem er ins Ausland gegangen war, ist der Kontakt zwischen uns allmählich abgerissen."},
+{"id":"u1-56","word":"um... herauszufinden *","en":"in order to find out","example":"Die Forscher führten Interviews durch, um herauszufinden, wie Freundschaften entstehen."},
+{"id":"u1-57","word":"die Freundschaftsanfrage, -n *","en":"friend request","example":"Seit dem Konzert bekomme ich ständig Freundschaftsanfragen von Leuten, die ich kaum kenne."},
+{"id":"u1-58","word":"die Beziehungskette, -n *","en":"chain of relationship","example":"Über eine Beziehungskette von wenigen Personen ist man angeblich mit jedem Menschen verbunden."},
+{"id":"u1-59","word":"verbinden mit + D","en":"to connect, bond","example":"Die gemeinsamen Erlebnisse während des Studiums verbinden mich noch heute mit meinen Freunden."},
+{"id":"u1-60","word":"verbinden mit + D","en":"to associate with","example":"Die meisten Menschen verbinden mit dem Sommer Erinnerungen an ihre Kindheit."},
+{"id":"u1-61","word":"eng (befreundet mit)","en":"close (friends with)","example":"Obwohl sie in verschiedenen Ländern leben, sind die beiden noch immer eng befreundet."},
+{"id":"u1-62","word":"betrachten + Akk als","en":"to regard as (coi là)","example":"Ich betrachte es als großes Glück, so zuverlässige Freunde zu haben."},
+{"id":"u1-63","word":"sich wenden an + Akk *","en":"to turn to","example":"Falls Sie Fragen zu Ihrem Vertrag haben, können Sie sich jederzeit an unsere Beratung wenden."},
+{"id":"u1-64","word":"eine Familie gründen","en":"to start a family","example":"Immer mehr Paare beschließen, erst nach dem dreißigsten Lebensjahr eine Familie zu gründen."},
+{"id":"u1-65","word":"aufgeben","en":"to give up","example":"Trotz zahlreicher Rückschläge wollte sie ihren Traum vom Medizinstudium nicht aufgeben."},
+{"id":"u1-66","word":"einschlafen (Kontakt)","en":"(of contact) to fade","example":"Wenn sich niemand mehr die Mühe macht anzurufen, schläft der Kontakt irgendwann ein."},
+{"id":"u1-67","word":"sich melden bei + D","en":"to get in touch with","example":"Es wäre schön, wenn du dich wieder einmal bei mir melden würdest."},
+{"id":"u1-68","word":"auf der gleichen Wellenlänge sein mit + D","en":"to be on the same wavelength","example":"Schon beim ersten Gespräch merkten wir, dass wir auf der gleichen Wellenlänge sind."},
+{"id":"u1-69","word":"zunehmen / abnehmen um + Akk *","en":"to increase / decrease by","example":"Die Zahl der Menschen, die allein leben, hat in den letzten Jahren um fast zehn Prozent zugenommen."},
+{"id":"u1-70","word":"an Wert gewinnen","en":"to gain in value","example":"In einer digitalen Welt gewinnen persönliche Begegnungen immer mehr an Wert."},
+{"id":"u1-71","word":"die Kündigung, -en","en":"termination, notice","example":"Er reichte die Kündigung ein, nachdem man ihm eine bessere Stelle angeboten hatte."},
+{"id":"u1-72","word":"nachlassen","en":"to fade, decrease","example":"Sobald die erste Begeisterung nachlässt, zeigt sich, wie stabil eine Beziehung wirklich ist."},
+{"id":"u1-73","word":"sich beschäftigen mit","en":"to deal with, occupy oneself with","example":"Die Soziologin beschäftigt sich seit Jahren mit der Frage, was Menschen zusammenhält."},
+{"id":"u1-74","word":"betreffen","en":"to concern, affect","example":"Der Klimawandel ist ein Problem, das alle Generationen gleichermaßen betrifft."},
+{"id":"u1-75","word":"eindeutig","en":"clear, unambiguous","example":"Die Ergebnisse der Studie lassen sich nicht eindeutig interpretieren."},
+{"id":"u1-76","word":"der Begriff, -e (für + A)","en":"term, concept","example":"Für Freundschaften, die vor allem auf gemeinsamen Interessen beruhen, gibt es verschiedene Begriffe."},
+{"id":"u1-77","word":"schildern","en":"to describe in detail","example":"In ihrem Brief schildert sie ausführlich, wie sie die ersten Wochen im Ausland erlebt hat."},
+{"id":"u1-78","word":"die Herausforderung, -en","en":"a challenge","example":"Eine Freundschaft über große Entfernung zu pflegen, ist eine echte Herausforderung."},
+{"id":"u1-79","word":"unkonventionell","en":"unconventional","example":"Mit seinen unkonventionellen Methoden überrascht der Lehrer immer wieder seine Kollegen."},
+{"id":"u1-80","word":"tiefgründig","en":"deep, profound","example":"Bei einer Tasse Tee führten wir ein tiefgründiges Gespräch über den Sinn des Lebens."},
+{"id":"u1-81","word":"ablehnen","en":"to reject, turn down","example":"Aus Zeitmangel musste sie die Einladung zu der Konferenz leider ablehnen."},
+{"id":"u1-82","word":"die Anregung","en":"suggestion, stimulus","example":"Wir sind für jede Anregung dankbar, die zur Verbesserung unseres Angebots beiträgt."},
+{"id":"u1-83","word":"ein halbes Dutzend *","en":"half a dozen","example":"Von den vielen Bekannten blieb am Ende nur ein halbes Dutzend wirklich treuer Freunde übrig."},
+{"id":"u1-84","word":"die Vereinigten Staaten *","en":"the United States","example":"Nach seinem Abschluss zog er in die Vereinigten Staaten, um dort zu promovieren."},
+{"id":"u1-85","word":"Kontakt abgebrochen","en":"broke off contact","example":"Nach einem heftigen Streit hat sie den Kontakt zu ihrem ehemaligen Mitbewohner abgebrochen."},
+{"id":"u1-86","word":"die Affäre, -n *","en":"affair","example":"Die Affäre um die gefälschten Dokumente beschäftigte monatelang die Medien."},
+{"id":"u1-87","word":"beängstigend / düster *","en":"frightening / gloomy","example":"Der düstere Keller wirkte so beängstigend, dass niemand allein hinuntergehen wollte."},
+{"id":"u1-88","word":"der Zufall, \"e","en":"coincidence","example":"Es war reiner Zufall, dass wir uns nach all den Jahren am Flughafen wiedergetroffen haben."},
+{"id":"u1-89","word":"die Superkräfte (Pl.) *","en":"superpowers","example":"Wenn ich Superkräfte hätte, würde ich mich ohne Zeitverlust an jeden Ort versetzen."},
+{"id":"u1-90","word":"einen Zug erwischen","en":"to catch a train","example":"Wir mussten uns sehr beeilen, um den letzten Zug nach Hause noch zu erwischen."},
+{"id":"u1-91","word":"das Fantasiewesen, -","en":"fantasy creature","example":"In dem Roman begegnet die Hauptfigur einem Fantasiewesen, das nur sie sehen kann."},
+{"id":"u1-92","word":"auf + D basieren *","en":"to be based on","example":"Die Serie basiert auf den Erlebnissen einer Gruppe von Freunden in Berlin."},
+{"id":"u1-93","word":"harmlos","en":"harmless","example":"Was zunächst wie eine harmlose Bemerkung klang, führte schließlich zu einem ernsten Streit."},
+{"id":"u1-94","word":"die Lüge, -n >< die Wahrheit *","en":"lie >< truth","example":"Eine Freundschaft, die auf Lügen aufgebaut ist, kann die Wahrheit nur selten verkraften."},
+{"id":"u1-95","word":"die Ethik (Sg.) *","en":"ethics","example":"Die Ethik beschäftigt sich mit der Frage, nach welchen Maßstäben wir richtig handeln sollten."},
+{"id":"u1-96","word":"die Lautmalerei; das Piktogramm / Logogramm","en":"onomatopoeia; pictogram / logogram","example":"Comics verwenden häufig Lautmalerei, während Piktogramme Informationen ganz ohne Worte vermitteln."}
+]},
+{"id":"u2","title":"Unit 2: In der Firma","words":[
+{"id":"u2-1","word":"die Werbeaktion, -en *","en":"advertising campaign","example":"Mit einer originellen Werbeaktion wollte das Unternehmen vor allem junge Kunden ansprechen."},
+{"id":"u2-2","word":"un- / außergewöhnlich *","en":"unusual / extraordinary; unconventional","example":"Die Agentur ist für ihre außergewöhnlichen und oft unkonventionellen Ideen bekannt."},
+{"id":"u2-3","word":"bewerten","en":"to evaluate, rate","example":"Die Mitarbeiter werden einmal im Jahr danach bewertet, wie gut sie ihre Ziele erreicht haben."},
+{"id":"u2-4","word":"Beiträge verfassen *","en":"to write posts","example":"Zu ihren Aufgaben gehört es, regelmäßig Beiträge für den Blog der Firma zu verfassen."},
+{"id":"u2-5","word":"der Beitrag, \"e *","en":"post, contribution","example":"Der Beitrag, den er gestern veröffentlicht hat, wurde bereits tausendfach geteilt."},
+{"id":"u2-6","word":"indem + NS","en":"by (doing)","example":"Unternehmen können Kosten sparen, indem sie ihre Abläufe besser organisieren."},
+{"id":"u2-7","word":"die Führungskraft, \"e *","en":"manager, executive","example":"Von einer guten Führungskraft erwartet man, dass sie zuhört und klare Entscheidungen trifft."},
+{"id":"u2-8","word":"sich lümmeln","en":"to lounge, sprawl (casual)","example":"Nach Feierabend lümmelt er sich am liebsten mit einer Decke auf das Sofa."},
+{"id":"u2-9","word":"Kaffee zapfen *","en":"to draw coffee from a machine","example":"Bevor die Besprechung beginnt, zapfen sich die meisten noch schnell einen Kaffee."},
+{"id":"u2-10","word":"das Ladenlokal, -e","en":"shop premises","example":"Das leer stehende Ladenlokal in der Innenstadt soll bald als Büro genutzt werden."},
+{"id":"u2-11","word":"die Geschäftsleitung","en":"management","example":"Die Geschäftsleitung hat beschlossen, im nächsten Jahr flexiblere Arbeitszeiten einzuführen."},
+{"id":"u2-12","word":"die Ausgaben übernehmen","en":"to cover the expenses","example":"Falls Sie zu einem Gespräch eingeladen werden, übernimmt die Firma die Ausgaben für die Anreise."},
+{"id":"u2-13","word":"den Job absitzen","en":"to just sit out one's job","example":"Wer unzufrieden ist und nur noch seinen Job absitzt, sollte über einen Wechsel nachdenken."},
+{"id":"u2-14","word":"die Erwartung, -en","en":"expectation","example":"Die neue Stelle hat ihre Erwartungen in jeder Hinsicht übertroffen."},
+{"id":"u2-15","word":"einbringen","en":"to contribute, bring in","example":"Wir suchen jemanden, der seine Erfahrungen und eigenen Ideen in das Team einbringt."},
+{"id":"u2-16","word":"die Zahl hat sich verdreifacht *","en":"the number has tripled","example":"Seit der Einführung des Onlineshops hat sich die Zahl der Bestellungen verdreifacht."},
+{"id":"u2-17","word":"sich vermischen","en":"to mix, blend","example":"Im Homeoffice vermischen sich Arbeit und Privatleben oft stärker, als einem lieb ist."},
+{"id":"u2-18","word":"das Guerilla-Marketing *","en":"guerrilla marketing (surprise effect)","example":"Guerilla-Marketing setzt auf den Überraschungseffekt, um mit wenig Geld viel Aufmerksamkeit zu erzielen."},
+{"id":"u2-19","word":"agieren","en":"to act","example":"In einer Krise ist es wichtig, schnell und dennoch überlegt zu agieren."},
+{"id":"u2-20","word":"gut vernetzt sein","en":"to be well connected","example":"Da sie in der Branche gut vernetzt ist, kennt sie für fast jedes Problem den richtigen Ansprechpartner."},
+{"id":"u2-21","word":"ein Video aufnehmen *","en":"to record a video","example":"Für die Kampagne wollen wir ein kurzes Video aufnehmen, in dem sich die Mitarbeiter vorstellen."},
+{"id":"u2-22","word":"die Aufregung / aufgeregt","en":"excitement / excited","example":"Vor lauter Aufregung hatte er vergessen, die wichtigsten Unterlagen mitzubringen."},
+{"id":"u2-23","word":"Präsentationen ausarbeiten *","en":"to prepare presentations","example":"Bis Freitag muss ich eine überzeugende Präsentation ausarbeiten, die wir dem Kunden vorstellen können."},
+{"id":"u2-24","word":"das Profil, -e","en":"profile","example":"Ihr Profil entspricht genau dem, was wir für diese Position suchen."},
+{"id":"u2-25","word":"die Anforderung, -en","en":"requirement","example":"Die Anforderungen an Bewerber sind in den letzten Jahren deutlich gestiegen."},
+{"id":"u2-26","word":"der Bereich, -e","en":"area, field","example":"Nach dem Studium möchte sie im Bereich des internationalen Handels arbeiten."},
+{"id":"u2-27","word":"das Bundesgebiet, -e","en":"federal territory","example":"Unsere Außendienstmitarbeiter sind im gesamten Bundesgebiet für Kunden unterwegs."},
+{"id":"u2-28","word":"die Messe, -n","en":"trade fair","example":"Auf der Messe hatten wir die Gelegenheit, unsere neuen Produkte einem breiten Publikum vorzustellen."},
+{"id":"u2-29","word":"die Schicht, -en","en":"shift","example":"Wer in der späten Schicht arbeitet, kommt oft erst nach Mitternacht nach Hause."},
+{"id":"u2-30","word":"der Schichtdienst, -e","en":"shift work","example":"Der Schichtdienst stellt für viele Familien eine große Belastung dar."},
+{"id":"u2-31","word":"die Spontaneität","en":"spontaneity","example":"In diesem Beruf sind Spontaneität und Flexibilität genauso wichtig wie Fachwissen."},
+{"id":"u2-32","word":"die Visitenkarte, -n","en":"business card","example":"Am Ende des Gesprächs überreichte er mir seine Visitenkarte und bat mich, ihn anzurufen."},
+{"id":"u2-33","word":"die Vorlesung, -en","en":"lecture","example":"Die Vorlesung war so gut besucht, dass einige Studierende stehen mussten."},
+{"id":"u2-34","word":"erläutern","en":"to explain","example":"Könnten Sie bitte näher erläutern, wie Sie das Projekt finanzieren wollen?"},
+{"id":"u2-35","word":"Kontakte knüpfen *","en":"to make contacts","example":"Auf Fachmessen lassen sich leicht wertvolle Kontakte zu möglichen Geschäftspartnern knüpfen."},
+{"id":"u2-36","word":"mobil sein","en":"to be mobile, willing to travel","example":"Von den Beratern wird erwartet, dass sie mobil sind und häufig auf Reisen gehen."},
+{"id":"u2-37","word":"ins Stocken geraten","en":"to come to a standstill","example":"Weil wichtige Genehmigungen fehlten, ist das Bauprojekt ins Stocken geraten."},
+{"id":"u2-38","word":"zur Verfügung haben","en":"to have at one's disposal","example":"Für die Umsetzung der Idee haben wir nur ein begrenztes Budget zur Verfügung."},
+{"id":"u2-39","word":"die Ablage, -n","en":"filing tray, filing system","example":"Alle Verträge, die noch nicht unterschrieben sind, liegen in der obersten Ablage."},
+{"id":"u2-40","word":"der Bereichsleiter, -","en":"division head","example":"Der Bereichsleiter trägt die Verantwortung für mehrere Abteilungen mit insgesamt achtzig Beschäftigten."},
+{"id":"u2-41","word":"der Projektleiter, -","en":"project manager","example":"Der Projektleiter sorgt dafür, dass alle Termine eingehalten werden."},
+{"id":"u2-42","word":"die Unterlage, -n","en":"document","example":"Bitte reichen Sie die vollständigen Unterlagen bis spätestens Ende des Monats ein."},
+{"id":"u2-43","word":"(sich) durchsetzen","en":"to assert oneself","example":"Als jüngste Mitarbeiterin musste sie erst lernen, sich gegenüber erfahrenen Kollegen durchzusetzen."},
+{"id":"u2-44","word":"durchsetzungsstark","en":"assertive, decisive","example":"Für die Verhandlungen brauchen wir jemanden, der durchsetzungsstark und zugleich höflich ist."},
+{"id":"u2-45","word":"ehrgeizig","en":"ambitious","example":"Sie ist so ehrgeizig, dass sie schon nach zwei Jahren eine Abteilung leiten wollte."},
+{"id":"u2-46","word":"strukturiert","en":"structured","example":"Wer strukturiert arbeitet, verliert auch bei vielen Aufgaben nicht so leicht den Überblick."},
+{"id":"u2-47","word":"teamfähig","en":"good team player","example":"Teamfähige Bewerber sind bereit, Verantwortung zu teilen und andere zu unterstützen."},
+{"id":"u2-48","word":"unabhängig","en":"independent","example":"Als Freiberufler kann er weitgehend unabhängig entscheiden, wann und wo er arbeitet."},
+{"id":"u2-49","word":"die Arbeitskraft, \"e","en":"worker; workforce","example":"In vielen Branchen fehlt es derzeit an qualifizierten Arbeitskräften."},
+{"id":"u2-50","word":"der Effekt, -e","en":"effect","example":"Die neue Regelung hatte nicht den gewünschten Effekt auf die Motivation der Belegschaft."},
+{"id":"u2-51","word":"die Reportage, -n","en":"(media) report","example":"Der Sender zeigte eine Reportage über Menschen, die täglich weite Strecken zur Arbeit fahren."},
+{"id":"u2-52","word":"die Veränderung, -en","en":"change","example":"Nicht alle Beschäftigten stehen den geplanten Veränderungen positiv gegenüber."},
+{"id":"u2-53","word":"der Zusammenbruch, \"e","en":"collapse","example":"Der Zusammenbruch der Bank hatte weitreichende Folgen für die gesamte Wirtschaft."},
+{"id":"u2-54","word":"stammen von / aus *","en":"originate from","example":"Der Vorschlag, eine Vier-Tage-Woche zu testen, stammt von einer jungen Kollegin."},
+{"id":"u2-55","word":"spüren","en":"to sense, feel","example":"Schon am ersten Tag spürte ich, wie angespannt die Stimmung im Büro war."},
+{"id":"u2-56","word":"erfahren sein in + Dativ","en":"to be experienced in","example":"Gesucht wird eine Person, die im Umgang mit internationalen Kunden erfahren ist."},
+{"id":"u2-57","word":"begeistert","en":"enthusiastic","example":"Von seinem Konzept waren die Investoren so begeistert, dass sie sofort zusagten."},
+{"id":"u2-58","word":"die Steigerung / steigen","en":"increase / to rise","example":"Die deutliche Steigerung des Umsatzes ist vor allem auf die neue Strategie zurückzuführen."},
+{"id":"u2-59","word":"erfüllen","en":"to fulfill","example":"Wer diese Voraussetzungen nicht erfüllt, kann sich leider nicht bewerben."},
+{"id":"u2-60","word":"hinterlassen, hinterließ, hat hinterlassen","en":"to leave behind","example":"Bei ihren Vorgesetzten hat die Praktikantin einen hervorragenden Eindruck hinterlassen."},
+{"id":"u2-61","word":"am Laufen halten","en":"to keep going","example":"Ohne die Arbeit vieler Freiwilliger ließe sich der Betrieb kaum am Laufen halten."},
+{"id":"u2-62","word":"das Gewissen","en":"conscience","example":"Er konnte es nicht mit seinem Gewissen vereinbaren, die Kunden zu täuschen."},
+{"id":"u2-63","word":"die Offenheit","en":"openness","example":"Eine Atmosphäre der Offenheit sorgt dafür, dass Probleme frühzeitig angesprochen werden."},
+{"id":"u2-64","word":"das Stichwort, -e","en":"keyword","example":"Statt den ganzen Text abzulesen, hatte sie sich nur ein paar Stichworte notiert."},
+{"id":"u2-65","word":"pendeln","en":"to commute","example":"Tausende Menschen pendeln jeden Morgen vom Land in die Großstadt und abends wieder zurück."},
+{"id":"u2-66","word":"Bezug nehmen auf","en":"to refer to","example":"Ich nehme Bezug auf Ihre Stellenanzeige, die ich gestern auf Ihrer Website gelesen habe."},
+{"id":"u2-67","word":"ein Gespräch führen","en":"to have a conversation","example":"Bevor die Entscheidung fällt, möchte die Chefin mit jedem ein persönliches Gespräch führen."},
+{"id":"u2-68","word":"ausführlich","en":"detailed","example":"Der Bericht beschreibt ausführlich, welche Maßnahmen ergriffen werden sollen."},
+{"id":"u2-69","word":"Konzepte entwerfen","en":"to draft concepts","example":"Das Team wurde beauftragt, innovative Konzepte für den asiatischen Markt zu entwerfen."},
+{"id":"u2-70","word":"mit Menschen umgehen","en":"to deal with people","example":"Im Verkauf muss man geduldig mit Menschen umgehen können, auch wenn diese unfreundlich sind."},
+{"id":"u2-71","word":"mit Problemen umgehen *","en":"to deal with problems","example":"Eine erfahrene Führungskraft weiß, wie man mit unerwarteten Problemen umgeht."},
+{"id":"u2-72","word":"rund um die Uhr *","en":"around the clock","example":"Unser Kundendienst ist rund um die Uhr erreichbar, auch an Feiertagen."}
+]}],
+"news":[{"id":"n1","title":"Beispieltext: Rettung am Riff","date":"2026-12-16","url":"","words":[],"parts":["Vor der Küste stirbt ein {{Riff}}. Das Wasser ist zu {{warm}}.","Forscher züchten neue {{Korallen}}. Sie wachsen zuerst im {{Labor}}.","Freiwillige helfen beim {{Pflanzen}}. Die Arbeit ist {{mühsam}}.","Erste Fische kehren {{zurück}}. Das macht allen {{Hoffnung}}."]}]}
+</script>
+<script type="application/json" id="cur">{"Obwohl sie in Deutschland aufgewachsen ist, spricht sie oft über ihre vietnamesische Herkunft.":{"g":"Obwohl sie in Deutschland aufgewachsen ist, spricht sie oft über ihre vietnamesische [Herkunft].","b":"Herkunft","t":"N","tr":"Although she grew up in Germany, she often talks about her Vietnamese origins.","n":"Feminine noun, object of \"über\" (accusative), so the form does not change."},"Die Polizei versucht noch immer herauszufinden, was das Motiv für die Tat gewesen sein könnte.":{"g":"Die Polizei versucht noch immer herauszufinden, was das [Motiv] für die Tat gewesen sein könnte.","b":"Motiv","t":"N","tr":"The police are still trying to find out what the motive for the crime might have been.","n":"Neuter singular. \"Motiv für + accusative\" means a motive for something."},"Die Architektin hat ein Gebäude entworfen, das sich harmonisch in die Landschaft einfügt.":{"g":"Die Architektin hat ein Gebäude [entworfen], das sich harmonisch in die Landschaft einfügt.","b":"entwerfen","t":"V","tr":"The architect has designed a building that blends harmoniously into the landscape.","n":"Perfect tense: \"hat\" + past participle. Principal parts: entwerfen, entwarf, hat entworfen."},"Der Minister wollte die Ergebnisse der Wahl zunächst nicht öffentlich kommentieren.":{"g":"Der Minister wollte die Ergebnisse der Wahl zunächst nicht öffentlich [kommentieren].","b":"kommentieren","t":"V","tr":"The minister did not want to comment publicly on the election results at first.","n":"Infinitive after the modal \"wollte\". Verbs in -ieren form the participle without ge-: kommentiert."},"Wenn die Bahn ausfällt, bleibt uns als Alternative nur, mit dem Auto zu fahren.":{"g":"Wenn die Bahn ausfällt, bleibt uns als [Alternative] nur, mit dem Auto zu fahren.","b":"Alternative","t":"N","tr":"If the train is cancelled, our only alternative is to go by car.","n":"\"als Alternative\" = as an alternative; no article after \"als\" here."},"In seiner Rede folgte eine lange Aufzählung aller Probleme, die noch gelöst werden müssen.":{"g":"In seiner Rede folgte eine lange [Aufzählung] aller Probleme, die noch gelöst werden müssen.","b":"Aufzählung","t":"N","tr":"His speech went on to give a long list of all the problems that still need solving.","n":"Feminine noun followed by the genitive \"aller Probleme\"."},"Ich kann dem Vorschlag zustimmen, allerdings nur mit der Einschränkung, dass die Kosten nicht steigen.":{"g":"Ich kann dem Vorschlag zustimmen, allerdings nur mit der [Einschränkung], dass die Kosten nicht steigen.","b":"Einschränkung","t":"N","tr":"I can agree to the proposal, but only with the reservation that costs do not rise.","n":"\"mit der Einschränkung, dass …\" = with the proviso that. Dative after \"mit\"."},"Die Wohnung ist mit viel Geschmack eingerichtet, ohne dabei teuer zu wirken.":{"g":"Die Wohnung ist mit viel [Geschmack] eingerichtet, ohne dabei teuer zu wirken.","b":"Geschmack","t":"N","tr":"The flat is furnished with great taste without looking expensive.","n":"\"mit viel Geschmack\" = tastefully. No article after \"viel\"."},"Seit Jahren machen wir jeden Sommer in demselben kleinen Dorf am Meer Urlaub.":{"g":"Seit Jahren machen wir jeden Sommer in [demselben] kleinen Dorf am Meer Urlaub.","b":"derselbe","t":"O","tr":"For years we have spent every summer holiday in the same little village by the sea.","n":"Both halves of \"derselbe\" decline: after \"in\" (location, dative neuter) it becomes \"demselben\"."},"Die Neuigkeit von ihrer Verlobung verbreitete sich im Freundeskreis wie ein Lauffeuer.":{"g":"Die [Neuigkeit] von ihrer Verlobung verbreitete sich im Freundeskreis wie ein Lauffeuer.","b":"Neuigkeit","t":"N","tr":"The news of her engagement spread through her circle of friends like wildfire.","n":"Feminine singular subject. \"-keit\" nouns are always feminine."},"Laut einer aktuellen Umfrage wünschen sich viele junge Menschen mehr Zeit für Freunde.":{"g":"Laut einer aktuellen [Umfrage] wünschen sich viele junge Menschen mehr Zeit für Freunde.","b":"Umfrage","t":"N","tr":"According to a recent survey, many young people wish they had more time for friends.","n":"\"laut\" takes the dative here: einer aktuellen Umfrage."},"Kritiker bezeichnen den Roman als eines der wichtigsten Bücher des Jahrzehnts.":{"g":"Kritiker [bezeichnen] den Roman als eines der wichtigsten Bücher des Jahrzehnts.","b":"bezeichnen","t":"V","tr":"Critics call the novel one of the most important books of the decade.","n":"Pattern: jemanden/etwas (Akk) als … bezeichnen. Plural subject, so the verb equals the infinitive."},"Jeder versteht unter einer guten Freundschaft etwas anderes, je nach seinen Erfahrungen.":{"g":"Jeder [versteht] [unter] einer guten Freundschaft etwas anderes, je nach seinen Erfahrungen.","b":"verstehen unter","t":"V","tr":"Everyone understands something different by a good friendship, depending on their experiences.","n":"\"Jeder\" is singular, so the verb ends in -t. \"unter\" + dative belongs to the verb."},"Die Stadtverwaltung hat ein Gutachten in Auftrag gegeben, um die Verkehrslage zu prüfen.":{"g":"Die Stadtverwaltung hat ein Gutachten [in] [Auftrag] [gegeben], um die Verkehrslage zu prüfen.","b":"in Auftrag geben","t":"V","tr":"The city administration has commissioned a report to assess the traffic situation.","n":"Fixed expression in the perfect tense: hat … in Auftrag gegeben."},"Nachdem alle Daten erfasst worden sind, müssen sie sorgfältig ausgewertet werden.":{"g":"Nachdem alle Daten [erfasst] worden sind, müssen sie sorgfältig ausgewertet werden.","b":"erfassen","t":"V","tr":"Once all the data has been collected, it must be carefully analysed.","n":"Perfect passive: participle + \"worden sind\". \"erfassen\" has no ge- because of the prefix er-."},"Die Erdbevölkerung ist in den letzten hundert Jahren außerordentlich schnell gewachsen.":{"g":"Die [Erdbevölkerung] ist in den letzten hundert Jahren außerordentlich schnell gewachsen.","b":"Erdbevölkerung","t":"N","tr":"The world population has grown extraordinarily fast over the last hundred years.","n":"Compound of Erde + Bevölkerung; the last part gives the gender (die)."},"Es ist ein Fakt, dass regelmäßiger Kontakt eine Freundschaft lebendig hält.":{"g":"Es ist ein [Fakt], dass regelmäßiger Kontakt eine Freundschaft lebendig hält.","b":"Fakt","t":"N","tr":"It is a fact that regular contact keeps a friendship alive.","n":"\"Es ist ein Fakt, dass …\" introduces a clause with the verb at the end."},"Auf unsere Anfrage hin teilte das Unternehmen mit, dass keine Stellen mehr frei seien.":{"g":"Auf unsere [Anfrage] hin teilte das Unternehmen mit, dass keine Stellen mehr frei seien.","b":"Anfrage","t":"N","tr":"In response to our inquiry, the company said there were no more vacancies.","n":"\"auf … hin\" = in response to. \"seien\" is Konjunktiv I for reported speech."},"„Aller Anfang ist schwer“ ist eine Redensart, die man Lernenden oft zur Ermutigung sagt.":{"g":"„Aller Anfang ist schwer“ ist eine [Redensart], die man Lernenden oft zur Ermutigung sagt.","b":"Redensart","t":"N","tr":"\"Every beginning is hard\" is a saying often told to learners as encouragement.","n":"Feminine noun; the relative pronoun \"die\" refers back to it."},"Das Stipendium ermöglichte es ihm, zwei Semester lang im Ausland zu studieren.":{"g":"Das Stipendium [ermöglichte] es ihm, zwei Semester lang im Ausland zu studieren.","b":"ermöglichen","t":"V","tr":"The scholarship made it possible for him to study abroad for two semesters.","n":"Simple past (-te). Pattern: es jemandem (Dat) ermöglichen, … zu …"},"Wer heutzutage beruflich gut vernetzt ist, erfährt früher von neuen Möglichkeiten.":{"g":"Wer heutzutage beruflich gut [vernetzt] ist, erfährt früher von neuen Möglichkeiten.","b":"vernetzt sein","t":"A","tr":"Anyone who is well networked professionally these days hears about new opportunities earlier.","n":"Participle used as an adjective with \"sein\", so it takes no ending."},"Er war früher sehr schüchtern, aber mittlerweile hält er sogar Vorträge vor großem Publikum.":{"g":"Er war früher sehr schüchtern, aber [mittlerweile] hält er sogar Vorträge vor großem Publikum.","b":"mittlerweile","t":"O","tr":"He used to be very shy, but by now he even gives talks to large audiences.","n":"Adverb: it never changes form."},"Die überraschende Ankündigung des Chefs sorgte unter den Mitarbeitern für große Unruhe.":{"g":"Die überraschende [Ankündigung] des Chefs sorgte unter den Mitarbeitern für große Unruhe.","b":"Ankündigung","t":"N","tr":"The boss's surprise announcement caused great unease among the staff.","n":"Feminine noun followed by the genitive \"des Chefs\"."},"Beim ersten Treffen machte er den Eindruck, als wäre er sehr zurückhaltend.":{"g":"Beim ersten Treffen machte er den [Eindruck], als wäre er sehr zurückhaltend.","b":"Eindruck","t":"N","tr":"At our first meeting he gave the impression of being very reserved.","n":"\"den Eindruck machen\" = to give the impression. \"als wäre\" is Konjunktiv II."},"In der Gesprächsrunde diskutierten Experten darüber, wie soziale Medien Freundschaften verändern.":{"g":"In der [Gesprächsrunde] diskutierten Experten darüber, wie soziale Medien Freundschaften verändern.","b":"Gesprächsrunde","t":"N","tr":"In the panel discussion, experts debated how social media is changing friendships.","n":"Dative after \"in\" (location): in der Gesprächsrunde."},"Um Verwirrung zu vermeiden, sollten alle Änderungen rechtzeitig bekannt gegeben werden.":{"g":"Um [Verwirrung] zu vermeiden, sollten alle Änderungen rechtzeitig bekannt gegeben werden.","b":"Verwirrung","t":"N","tr":"To avoid confusion, all changes should be announced in good time.","n":"Used without an article; this noun normally has no plural."},"Erst beim zweiten Lesen fiel mir auf, dass in dem Vertrag eine wichtige Angabe fehlte.":{"g":"Erst beim zweiten Lesen [fiel] mir [auf], dass in dem Vertrag eine wichtige Angabe fehlte.","b":"auffallen","t":"V","tr":"Only on the second reading did I notice that an important detail was missing from the contract.","n":"Separable verb in the simple past: fiel … auf. The thing noticed is the subject; the person is dative (mir)."},"Viele Kontakte im Internet bleiben oberflächlich, weil man sich kaum persönlich trifft.":{"g":"Viele Kontakte im Internet bleiben [oberflächlich], weil man sich kaum persönlich trifft.","b":"oberflächlich","t":"A","tr":"Many online contacts remain superficial because people hardly ever meet in person.","n":"Adjective after \"bleiben\", so no ending."},"Nur meiner besten Freundin würde ich ein so persönliches Geheimnis anvertrauen.":{"g":"Nur meiner besten Freundin würde ich ein so persönliches Geheimnis [anvertrauen].","b":"anvertrauen","t":"V","tr":"I would only confide such a personal secret to my best friend.","n":"Infinitive with \"würde\". Pattern: jemandem (Dat) etwas (Akk) anvertrauen."},"Es macht mir überhaupt nichts aus, am Wochenende zu arbeiten, solange ich dafür freibekomme.":{"g":"Es [macht] mir überhaupt nichts [aus], am Wochenende zu arbeiten, solange ich dafür freibekomme.","b":"ausmachen","t":"V","tr":"I don't mind working at the weekend at all, as long as I get time off for it.","n":"Separable verb: macht … aus. \"Es macht mir nichts aus\" = I don't mind."},"Viele Menschen haben das Bedürfnis, nach einem anstrengenden Tag allein zu sein.":{"g":"Viele Menschen haben das [Bedürfnis], nach einem anstrengenden Tag allein zu sein.","b":"Bedürfnis","t":"N","tr":"Many people feel the need to be alone after a tiring day.","n":"\"das Bedürfnis haben, … zu …\" = to feel the need to. Plural doubles the s: Bedürfnisse."},"Aus Dankbarkeit für ihre Unterstützung lud er die ganze Familie zum Essen ein.":{"g":"Aus [Dankbarkeit] für ihre Unterstützung lud er die ganze Familie zum Essen ein.","b":"Dankbarkeit","t":"N","tr":"Out of gratitude for their support, he invited the whole family to dinner.","n":"\"aus\" + feeling without article = out of (gratitude)."},"Der bekannte Komiker versteht es, auch ernste Themen auf humorvolle Weise anzusprechen.":{"g":"Der bekannte [Komiker] versteht es, auch ernste Themen auf humorvolle Weise anzusprechen.","b":"Komiker","t":"N","tr":"The well-known comedian knows how to address even serious topics with humour.","n":"Masculine subject; plural is also \"Komiker\"."},"Der Umzug in eine andere Stadt markierte für sie den Beginn eines neuen Lebensabschnitts.":{"g":"Der Umzug in eine andere Stadt markierte für sie den Beginn eines neuen [Lebensabschnitts].","b":"Lebensabschnitt","t":"N","tr":"Moving to another city marked the start of a new phase of life for her.","n":"Genitive after \"Beginn\": masculine nouns add -s (eines neuen Lebensabschnitts)."},"Wir sind seit unserer Schulzeit befreundet, auch wenn wir uns heute seltener sehen.":{"g":"Wir sind seit unserer Schulzeit [befreundet], auch wenn wir uns heute seltener sehen.","b":"befreundet sein","t":"A","tr":"We have been friends since our school days, even if we see each other less often now.","n":"German uses the present tense with \"seit\" for something still going on."},"Trotz eines Altersunterschieds von fast zwanzig Jahren verstehen sich die beiden hervorragend.":{"g":"Trotz eines [Altersunterschieds] von fast zwanzig Jahren verstehen sich die beiden hervorragend.","b":"Altersunterschied","t":"N","tr":"Despite an age gap of almost twenty years, the two get on extremely well.","n":"\"trotz\" takes the genitive, so the noun adds -s."},"Die Dokumentation gewährt einen spannenden Einblick in den Alltag junger Ärzte.":{"g":"Die Dokumentation gewährt einen spannenden [Einblick] in den Alltag junger Ärzte.","b":"Einblick","t":"N","tr":"The documentary offers a fascinating insight into the daily life of young doctors.","n":"\"einen Einblick gewähren in + accusative\" = to give an insight into."},"Auf der letzten Folie sind die wichtigsten Ergebnisse noch einmal zusammengefasst.":{"g":"Auf der letzten [Folie] sind die wichtigsten Ergebnisse noch einmal zusammengefasst.","b":"Folie","t":"N","tr":"The most important results are summarised again on the last slide.","n":"Dative after \"auf\" (location)."},"Bevor ich ein Fachbuch kaufe, werfe ich zuerst einen Blick in das Inhaltsverzeichnis.":{"g":"Bevor ich ein Fachbuch kaufe, werfe ich zuerst einen Blick in das [Inhaltsverzeichnis].","b":"Inhaltsverzeichnis","t":"N","tr":"Before I buy a specialist book, I first glance at the table of contents.","n":"Neuter. Plural doubles the s: Inhaltsverzeichnisse."},"Das Unternehmen beobachtet genau, welche Preise die Konkurrenten für ähnliche Produkte verlangen.":{"g":"Das Unternehmen beobachtet genau, welche Preise die [Konkurrenten] für ähnliche Produkte verlangen.","b":"Konkurrent","t":"N","tr":"The company watches closely what prices competitors charge for similar products.","n":"Plural, matching the verb \"verlangen\"."},"Vielen Jugendlichen fällt der Übergang von der Schule ins Berufsleben nicht leicht.":{"g":"Vielen Jugendlichen fällt der [Übergang] von der Schule ins Berufsleben nicht leicht.","b":"Übergang","t":"N","tr":"Many young people do not find the move from school to working life easy.","n":"The noun is the subject; the people are dative (vielen Jugendlichen)."},"Sie erwähnte nebenbei, dass sie im nächsten Jahr ins Ausland ziehen wolle.":{"g":"Sie [erwähnte] nebenbei, dass sie im nächsten Jahr ins Ausland ziehen wolle.","b":"erwähnen","t":"V","tr":"She mentioned in passing that she wanted to move abroad next year.","n":"Simple past. \"wolle\" is Konjunktiv I for reported speech."},"Weil er so abenteuerlustig ist, reist er am liebsten ohne festen Plan.":{"g":"Weil er so [abenteuerlustig] ist, reist er am liebsten ohne festen Plan.","b":"abenteuerlustig","t":"A","tr":"Because he is so adventurous, he likes best to travel without a fixed plan.","n":"Adjective with \"sein\", no ending."},"Die Künstlerin verfügt über die außergewöhnliche Fähigkeit, Gefühle in Farben auszudrücken.":{"g":"Die Künstlerin verfügt über die [außergewöhnliche] Fähigkeit, Gefühle in Farben auszudrücken.","b":"außergewöhnlich","t":"A","tr":"The artist has the extraordinary ability to express feelings in colours.","n":"Adjective ending -e: after \"die\", feminine accusative."},"Während extrovertierte Menschen in Gesellschaft Energie tanken, ziehen sich introvertierte gern zurück.":{"g":"Während [extrovertierte] Menschen in Gesellschaft Energie tanken, ziehen sich introvertierte gern zurück.","b":"extrovertiert","t":"A","tr":"While extroverts recharge in company, introverts like to withdraw.","n":"Plural adjective with no article: ending -e. \"introvertiert\" is the opposite."},"Der Film endet auf eine Weise, die die Zuschauer sehr nachdenklich zurücklässt.":{"g":"Der Film endet auf eine Weise, die die Zuschauer sehr [nachdenklich] zurücklässt.","b":"nachdenklich","t":"A","tr":"The film ends in a way that leaves viewers very thoughtful.","n":"Used adverbially with \"zurücklassen\", so no ending."},"Wer ein eigenes Unternehmen gründen will, sollte bis zu einem gewissen Grad risikofreudig sein.":{"g":"Wer ein eigenes Unternehmen gründen will, sollte bis zu einem gewissen Grad [risikofreudig] sein.","b":"risikofreudig","t":"A","tr":"Anyone who wants to start a business should be willing to take risks to some degree.","n":"Adjective with \"sein\", no ending."},"Anstatt sich rücksichtslos vorzudrängeln, sollte man rücksichtsvoll mit anderen umgehen.":{"g":"Anstatt sich rücksichtslos vorzudrängeln, sollte man [rücksichtsvoll] mit anderen umgehen.","b":"rücksichtsvoll","t":"A","tr":"Instead of pushing in inconsiderately, one should treat others considerately.","n":"Adverbial use. \"rücksichtslos\" is the opposite: -los = without, -voll = full of."},"Die Auswertung der Ergebnisse zeigt, dass die meisten Befragten mit ihrem Leben zufrieden sind.":{"g":"Die [Auswertung] der Ergebnisse zeigt, dass die meisten Befragten mit ihrem Leben zufrieden sind.","b":"Auswertung","t":"N","tr":"The analysis of the results shows that most respondents are satisfied with their lives.","n":"Subject, followed by the genitive \"der Ergebnisse\"."},"Bitte notieren Sie Ihren Namen und Ihre Anschrift auf der Rückseite des Formulars.":{"g":"Bitte notieren Sie Ihren Namen und Ihre Anschrift auf der [Rückseite] des Formulars.","b":"Rückseite","t":"N","tr":"Please write your name and address on the back of the form.","n":"Dative after \"auf\" (location). Opposite: die Vorderseite."},"Auf der Vorderseite der Postkarte war der Hafen abgebildet, in dem wir uns kennengelernt hatten.":{"g":"Auf der [Vorderseite] der Postkarte war der Hafen abgebildet, in dem wir uns kennengelernt hatten.","b":"Vorderseite","t":"N","tr":"The front of the postcard showed the harbour where we had met.","n":"Dative after \"auf\". Opposite: die Rückseite."},"Es ist schwierig, die Qualität einer Freundschaft objektiv zu bewerten.":{"g":"Es ist schwierig, die Qualität einer Freundschaft objektiv zu [bewerten].","b":"bewerten","t":"V","tr":"It is difficult to judge the quality of a friendship objectively.","n":"Infinitive with \"zu\" after \"Es ist schwierig\"."},"Die Studierenden durften den Ablauf der Veranstaltung nach eigenen Vorstellungen gestalten.":{"g":"Die Studierenden durften den Ablauf der Veranstaltung nach eigenen Vorstellungen [gestalten].","b":"gestalten","t":"V","tr":"The students were allowed to organise the event as they saw fit.","n":"Infinitive after the modal \"durften\"."},"Aus einer zufälligen Begegnung im Zug entstand eine Freundschaft, die bis heute anhält.":{"g":"Aus einer zufälligen Begegnung im Zug [entstand] eine Freundschaft, die bis heute anhält.","b":"entstehen","t":"V","tr":"A chance meeting on a train grew into a friendship that lasts to this day.","n":"Simple past of an irregular verb: entstehen, entstand, ist entstanden."},"Nachdem er ins Ausland gegangen war, ist der Kontakt zwischen uns allmählich abgerissen.":{"g":"Nachdem er ins Ausland gegangen war, ist der Kontakt zwischen uns allmählich [abgerissen].","b":"abreißen","t":"V","tr":"After he went abroad, we gradually lost touch.","n":"Perfect with \"sein\": der Kontakt ist abgerissen. Separable: ab-ge-rissen."},"Die Forscher führten Interviews durch, um herauszufinden, wie Freundschaften entstehen.":{"g":"Die Forscher führten Interviews durch, um [herauszufinden], wie Freundschaften entstehen.","b":"herausfinden","t":"V","tr":"The researchers conducted interviews to find out how friendships form.","n":"In \"um … zu\" clauses, separable verbs put \"zu\" in the middle: heraus-zu-finden."},"Seit dem Konzert bekomme ich ständig Freundschaftsanfragen von Leuten, die ich kaum kenne.":{"g":"Seit dem Konzert bekomme ich ständig [Freundschaftsanfragen] von Leuten, die ich kaum kenne.","b":"Freundschaftsanfrage","t":"N","tr":"Since the concert I keep getting friend requests from people I hardly know.","n":"Plural (-n), no article."},"Über eine Beziehungskette von wenigen Personen ist man angeblich mit jedem Menschen verbunden.":{"g":"Über eine [Beziehungskette] von wenigen Personen ist man angeblich mit jedem Menschen verbunden.","b":"Beziehungskette","t":"N","tr":"Through a chain of just a few people, we are supposedly connected to everyone.","n":"Accusative after \"über\" (by way of)."},"Die gemeinsamen Erlebnisse während des Studiums verbinden mich noch heute mit meinen Freunden.":{"g":"Die gemeinsamen Erlebnisse während des Studiums [verbinden] mich noch heute mit meinen Freunden.","b":"verbinden","t":"V","tr":"The experiences we shared as students still bond me with my friends today.","n":"Plural subject (Erlebnisse). Here: to bond someone with someone."},"Die meisten Menschen verbinden mit dem Sommer Erinnerungen an ihre Kindheit.":{"g":"Die meisten Menschen [verbinden] [mit] dem Sommer Erinnerungen an ihre Kindheit.","b":"verbinden mit","t":"V","tr":"Most people associate summer with childhood memories.","n":"\"etwas mit + dative verbinden\" = to associate something with."},"Obwohl sie in verschiedenen Ländern leben, sind die beiden noch immer eng befreundet.":{"g":"Obwohl sie in verschiedenen Ländern leben, sind die beiden noch immer [eng] befreundet.","b":"eng","t":"A","tr":"Although they live in different countries, the two are still close friends.","n":"Adverb modifying \"befreundet\", so no ending."},"Ich betrachte es als großes Glück, so zuverlässige Freunde zu haben.":{"g":"Ich [betrachte] es als großes Glück, so zuverlässige Freunde zu haben.","b":"betrachten als","t":"V","tr":"I consider it very fortunate to have such reliable friends.","n":"\"ich\" takes -e. Pattern: etwas (Akk) als etwas betrachten."},"Falls Sie Fragen zu Ihrem Vertrag haben, können Sie sich jederzeit an unsere Beratung wenden.":{"g":"Falls Sie Fragen zu Ihrem Vertrag haben, können Sie sich jederzeit an unsere Beratung [wenden].","b":"sich wenden an","t":"V","tr":"If you have questions about your contract, you can contact our advice service at any time.","n":"Infinitive after \"können\". \"sich wenden an + accusative\"."},"Immer mehr Paare beschließen, erst nach dem dreißigsten Lebensjahr eine Familie zu gründen.":{"g":"Immer mehr Paare beschließen, erst nach dem dreißigsten Lebensjahr eine [Familie] [zu] [gründen].","b":"eine Familie gründen","t":"V","tr":"More and more couples decide not to start a family until after they turn thirty.","n":"Infinitive clause after \"beschließen\": eine Familie zu gründen."},"Trotz zahlreicher Rückschläge wollte sie ihren Traum vom Medizinstudium nicht aufgeben.":{"g":"Trotz zahlreicher Rückschläge wollte sie ihren Traum vom Medizinstudium nicht [aufgeben].","b":"aufgeben","t":"V","tr":"Despite many setbacks, she did not want to give up her dream of studying medicine.","n":"Separable verb stays together as an infinitive after a modal."},"Wenn sich niemand mehr die Mühe macht anzurufen, schläft der Kontakt irgendwann ein.":{"g":"Wenn sich niemand mehr die Mühe macht anzurufen, [schläft] der Kontakt irgendwann [ein].","b":"einschlafen","t":"V","tr":"When no one bothers to call any more, contact eventually fizzles out.","n":"Separable and irregular: er schläft … ein. The vowel changes a → ä."},"Es wäre schön, wenn du dich wieder einmal bei mir melden würdest.":{"g":"Es wäre schön, wenn du dich wieder einmal bei mir [melden] würdest.","b":"sich melden bei","t":"V","tr":"It would be nice if you got in touch with me again some time.","n":"Infinitive with \"würdest\". \"sich bei jemandem melden\"."},"Schon beim ersten Gespräch merkten wir, dass wir auf der gleichen Wellenlänge sind.":{"g":"Schon beim ersten Gespräch merkten wir, dass wir [auf] der gleichen [Wellenlänge] sind.","b":"auf der gleichen Wellenlänge sein","t":"O","tr":"From our very first conversation we noticed we were on the same wavelength.","n":"Fixed idiom with dative: auf der gleichen Wellenlänge."},"Die Zahl der Menschen, die allein leben, hat in den letzten Jahren um fast zehn Prozent zugenommen.":{"g":"Die Zahl der Menschen, die allein leben, hat in den letzten Jahren um fast zehn Prozent [zugenommen].","b":"zunehmen","t":"V","tr":"The number of people living alone has risen by almost ten percent in recent years.","n":"Perfect with \"haben\". \"um\" gives the amount of change. Opposite: abnehmen."},"In einer digitalen Welt gewinnen persönliche Begegnungen immer mehr an Wert.":{"g":"In einer digitalen Welt [gewinnen] persönliche Begegnungen immer mehr [an] [Wert].","b":"an Wert gewinnen","t":"V","tr":"In a digital world, meeting in person is becoming ever more valuable.","n":"Fixed expression. Plural subject, verb in second position."},"Er reichte die Kündigung ein, nachdem man ihm eine bessere Stelle angeboten hatte.":{"g":"Er reichte die [Kündigung] ein, nachdem man ihm eine bessere Stelle angeboten hatte.","b":"Kündigung","t":"N","tr":"He handed in his notice after being offered a better job.","n":"\"die Kündigung einreichen\" = to hand in one's notice."},"Sobald die erste Begeisterung nachlässt, zeigt sich, wie stabil eine Beziehung wirklich ist.":{"g":"Sobald die erste Begeisterung [nachlässt], zeigt sich, wie stabil eine Beziehung wirklich ist.","b":"nachlassen","t":"V","tr":"Once the initial enthusiasm fades, you see how stable a relationship really is.","n":"Separable verb stays joined at the end of a subordinate clause. Vowel change: er lässt nach."},"Die Soziologin beschäftigt sich seit Jahren mit der Frage, was Menschen zusammenhält.":{"g":"Die Soziologin [beschäftigt] sich seit Jahren mit der Frage, was Menschen zusammenhält.","b":"sich beschäftigen mit","t":"V","tr":"The sociologist has been studying for years the question of what holds people together.","n":"Third person singular -t. Reflexive with \"mit\" + dative."},"Der Klimawandel ist ein Problem, das alle Generationen gleichermaßen betrifft.":{"g":"Der Klimawandel ist ein Problem, das alle Generationen gleichermaßen [betrifft].","b":"betreffen","t":"V","tr":"Climate change is a problem that affects all generations equally.","n":"Irregular vowel change e → i: es betrifft. Verb last in the relative clause."},"Die Ergebnisse der Studie lassen sich nicht eindeutig interpretieren.":{"g":"Die Ergebnisse der Studie lassen sich nicht [eindeutig] interpretieren.","b":"eindeutig","t":"A","tr":"The study's results cannot be interpreted unambiguously.","n":"Adverbial use, no ending. \"lassen sich …\" = can be …"},"Für Freundschaften, die vor allem auf gemeinsamen Interessen beruhen, gibt es verschiedene Begriffe.":{"g":"Für Freundschaften, die vor allem auf gemeinsamen Interessen beruhen, gibt es verschiedene [Begriffe].","b":"Begriff","t":"N","tr":"There are various terms for friendships based mainly on shared interests.","n":"Plural after \"es gibt\" (accusative). \"Begriff für + accusative\"."},"In ihrem Brief schildert sie ausführlich, wie sie die ersten Wochen im Ausland erlebt hat.":{"g":"In ihrem Brief [schildert] sie ausführlich, wie sie die ersten Wochen im Ausland erlebt hat.","b":"schildern","t":"V","tr":"In her letter she describes in detail how she experienced her first weeks abroad.","n":"Third person singular -t; verbs in -ern keep the -er."},"Eine Freundschaft über große Entfernung zu pflegen, ist eine echte Herausforderung.":{"g":"Eine Freundschaft über große Entfernung zu pflegen, ist eine echte [Herausforderung].","b":"Herausforderung","t":"N","tr":"Keeping up a long-distance friendship is a real challenge.","n":"Predicate noun after \"ist\" (nominative)."},"Mit seinen unkonventionellen Methoden überrascht der Lehrer immer wieder seine Kollegen.":{"g":"Mit seinen [unkonventionellen] Methoden überrascht der Lehrer immer wieder seine Kollegen.","b":"unkonventionell","t":"A","tr":"The teacher keeps surprising his colleagues with his unconventional methods.","n":"Dative plural after \"mit seinen\": ending -en."},"Bei einer Tasse Tee führten wir ein tiefgründiges Gespräch über den Sinn des Lebens.":{"g":"Bei einer Tasse Tee führten wir ein [tiefgründiges] Gespräch über den Sinn des Lebens.","b":"tiefgründig","t":"A","tr":"Over a cup of tea we had a deep conversation about the meaning of life.","n":"After \"ein\" with a neuter noun the adjective takes -es."},"Aus Zeitmangel musste sie die Einladung zu der Konferenz leider ablehnen.":{"g":"Aus Zeitmangel musste sie die Einladung zu der Konferenz leider [ablehnen].","b":"ablehnen","t":"V","tr":"Unfortunately she had to decline the invitation to the conference for lack of time.","n":"Infinitive after the modal \"musste\"."},"Wir sind für jede Anregung dankbar, die zur Verbesserung unseres Angebots beiträgt.":{"g":"Wir sind für jede [Anregung] dankbar, die zur Verbesserung unseres Angebots beiträgt.","b":"Anregung","t":"N","tr":"We are grateful for any suggestion that helps improve our services.","n":"\"dankbar für + accusative\"; \"jede\" goes with a feminine noun."},"Von den vielen Bekannten blieb am Ende nur ein halbes Dutzend wirklich treuer Freunde übrig.":{"g":"Von den vielen Bekannten blieb am Ende nur ein [halbes] [Dutzend] wirklich treuer Freunde übrig.","b":"ein halbes Dutzend","t":"O","tr":"Of all those acquaintances, in the end only half a dozen truly loyal friends remained.","n":"\"Dutzend\" is neuter, so \"ein halbes Dutzend\"."},"Nach seinem Abschluss zog er in die Vereinigten Staaten, um dort zu promovieren.":{"g":"Nach seinem Abschluss zog er in die [Vereinigten] [Staaten], um dort zu promovieren.","b":"die Vereinigten Staaten","t":"N","tr":"After graduating he moved to the United States to do a doctorate there.","n":"Always plural. \"in die\" + accusative shows movement."},"Nach einem heftigen Streit hat sie den Kontakt zu ihrem ehemaligen Mitbewohner abgebrochen.":{"g":"Nach einem heftigen Streit hat sie den Kontakt zu ihrem ehemaligen Mitbewohner [abgebrochen].","b":"abbrechen","t":"V","tr":"After a fierce argument she broke off contact with her former flatmate.","n":"Perfect with \"haben\": hat abgebrochen. Compare: der Kontakt ist abgerissen (it just faded)."},"Die Affäre um die gefälschten Dokumente beschäftigte monatelang die Medien.":{"g":"Die [Affäre] um die gefälschten Dokumente beschäftigte monatelang die Medien.","b":"Affäre","t":"N","tr":"The affair surrounding the forged documents occupied the media for months.","n":"\"die Affäre um …\" = the scandal surrounding."},"Der düstere Keller wirkte so beängstigend, dass niemand allein hinuntergehen wollte.":{"g":"Der düstere Keller wirkte so [beängstigend], dass niemand allein hinuntergehen wollte.","b":"beängstigend","t":"A","tr":"The gloomy cellar seemed so frightening that no one wanted to go down alone.","n":"Adjective after \"wirken\" (to seem), no ending."},"Es war reiner Zufall, dass wir uns nach all den Jahren am Flughafen wiedergetroffen haben.":{"g":"Es war reiner [Zufall], dass wir uns nach all den Jahren am Flughafen wiedergetroffen haben.","b":"Zufall","t":"N","tr":"It was pure coincidence that we met again at the airport after all those years.","n":"\"reiner\" carries the -er ending because there is no article."},"Wenn ich Superkräfte hätte, würde ich mich ohne Zeitverlust an jeden Ort versetzen.":{"g":"Wenn ich [Superkräfte] hätte, würde ich mich ohne Zeitverlust an jeden Ort versetzen.","b":"Superkräfte","t":"N","tr":"If I had superpowers, I would transport myself anywhere without losing any time.","n":"Usually plural. The sentence uses Konjunktiv II (hätte, würde) for the unreal."},"Wir mussten uns sehr beeilen, um den letzten Zug nach Hause noch zu erwischen.":{"g":"Wir mussten uns sehr beeilen, um den letzten Zug nach Hause noch zu [erwischen].","b":"erwischen","t":"V","tr":"We had to really hurry to still catch the last train home.","n":"Infinitive with \"zu\" in an \"um … zu\" clause."},"In dem Roman begegnet die Hauptfigur einem Fantasiewesen, das nur sie sehen kann.":{"g":"In dem Roman begegnet die Hauptfigur einem [Fantasiewesen], das nur sie sehen kann.","b":"Fantasiewesen","t":"N","tr":"In the novel the main character meets a fantasy creature that only she can see.","n":"\"begegnen\" takes the dative: einem Fantasiewesen."},"Die Serie basiert auf den Erlebnissen einer Gruppe von Freunden in Berlin.":{"g":"Die Serie [basiert] [auf] den Erlebnissen einer Gruppe von Freunden in Berlin.","b":"basieren auf","t":"V","tr":"The series is based on the experiences of a group of friends in Berlin.","n":"\"basieren auf\" takes the dative: den Erlebnissen."},"Was zunächst wie eine harmlose Bemerkung klang, führte schließlich zu einem ernsten Streit.":{"g":"Was zunächst wie eine [harmlose] Bemerkung klang, führte schließlich zu einem ernsten Streit.","b":"harmlos","t":"A","tr":"What at first sounded like a harmless remark eventually led to a serious argument.","n":"After \"eine\" with a feminine noun: ending -e."},"Eine Freundschaft, die auf Lügen aufgebaut ist, kann die Wahrheit nur selten verkraften.":{"g":"Eine Freundschaft, die auf [Lügen] aufgebaut ist, kann die Wahrheit nur selten verkraften.","b":"Lüge","t":"N","tr":"A friendship built on lies can rarely cope with the truth.","n":"Plural (-n) without article. \"die Wahrheit\" is the opposite."},"Die Ethik beschäftigt sich mit der Frage, nach welchen Maßstäben wir richtig handeln sollten.":{"g":"Die [Ethik] beschäftigt sich mit der Frage, nach welchen Maßstäben wir richtig handeln sollten.","b":"Ethik","t":"N","tr":"Ethics deals with the question of which standards we should use to act rightly.","n":"Singular only, unlike the English \"ethics\"."},"Comics verwenden häufig Lautmalerei, während Piktogramme Informationen ganz ohne Worte vermitteln.":{"g":"Comics verwenden häufig [Lautmalerei], während Piktogramme Informationen ganz ohne Worte vermitteln.","b":"Lautmalerei","t":"N","tr":"Comics often use onomatopoeia, while pictograms convey information entirely without words.","n":"Used without article as a general concept. \"-ei\" nouns are feminine."},"Mit einer originellen Werbeaktion wollte das Unternehmen vor allem junge Kunden ansprechen.":{"g":"Mit einer originellen [Werbeaktion] wollte das Unternehmen vor allem junge Kunden ansprechen.","b":"Werbeaktion","t":"N","tr":"With an original advertising campaign, the company wanted above all to appeal to young customers.","n":"Dative after \"mit\"."},"Die Agentur ist für ihre außergewöhnlichen und oft unkonventionellen Ideen bekannt.":{"g":"Die Agentur ist für ihre [außergewöhnlichen] und oft unkonventionellen Ideen bekannt.","b":"außergewöhnlich","t":"A","tr":"The agency is known for its extraordinary and often unconventional ideas.","n":"Plural after \"ihre\": ending -en."},"Die Mitarbeiter werden einmal im Jahr danach bewertet, wie gut sie ihre Ziele erreicht haben.":{"g":"Die Mitarbeiter werden einmal im Jahr danach [bewertet], wie gut sie ihre Ziele erreicht haben.","b":"bewerten","t":"V","tr":"Once a year, staff are assessed on how well they have met their targets.","n":"Passive: werden + participle."},"Zu ihren Aufgaben gehört es, regelmäßig Beiträge für den Blog der Firma zu verfassen.":{"g":"Zu ihren Aufgaben gehört es, regelmäßig Beiträge für den Blog der Firma zu [verfassen].","b":"verfassen","t":"V","tr":"Her duties include regularly writing posts for the company blog.","n":"Infinitive with \"zu\"."},"Der Beitrag, den er gestern veröffentlicht hat, wurde bereits tausendfach geteilt.":{"g":"Der [Beitrag], den er gestern veröffentlicht hat, wurde bereits tausendfach geteilt.","b":"Beitrag","t":"N","tr":"The post he published yesterday has already been shared thousands of times.","n":"Masculine subject; the relative pronoun \"den\" is accusative."},"Unternehmen können Kosten sparen, indem sie ihre Abläufe besser organisieren.":{"g":"Unternehmen können Kosten sparen, [indem] sie ihre Abläufe besser organisieren.","b":"indem","t":"O","tr":"Companies can cut costs by organising their processes better.","n":"Subordinating conjunction: the verb goes to the end. It answers \"how?\"."},"Von einer guten Führungskraft erwartet man, dass sie zuhört und klare Entscheidungen trifft.":{"g":"Von einer guten [Führungskraft] erwartet man, dass sie zuhört und klare Entscheidungen trifft.","b":"Führungskraft","t":"N","tr":"A good manager is expected to listen and make clear decisions.","n":"Dative after \"von\"."},"Nach Feierabend lümmelt er sich am liebsten mit einer Decke auf das Sofa.":{"g":"Nach Feierabend [lümmelt] er sich am liebsten mit einer Decke auf das Sofa.","b":"sich lümmeln","t":"V","tr":"After work he likes nothing better than to sprawl on the sofa with a blanket.","n":"Third person singular -t. Casual, colloquial word."},"Bevor die Besprechung beginnt, zapfen sich die meisten noch schnell einen Kaffee.":{"g":"Bevor die Besprechung beginnt, [zapfen] sich die meisten noch schnell einen Kaffee.","b":"zapfen","t":"V","tr":"Before the meeting starts, most people quickly get themselves a coffee from the machine.","n":"Plural subject \"die meisten\". \"sich\" is dative: for themselves."},"Das leer stehende Ladenlokal in der Innenstadt soll bald als Büro genutzt werden.":{"g":"Das leer stehende [Ladenlokal] in der Innenstadt soll bald als Büro genutzt werden.","b":"Ladenlokal","t":"N","tr":"The empty shop premises in the town centre are soon to be used as an office.","n":"Neuter singular in German, although English says \"premises\"."},"Die Geschäftsleitung hat beschlossen, im nächsten Jahr flexiblere Arbeitszeiten einzuführen.":{"g":"Die [Geschäftsleitung] hat beschlossen, im nächsten Jahr flexiblere Arbeitszeiten einzuführen.","b":"Geschäftsleitung","t":"N","tr":"Management has decided to introduce more flexible working hours next year.","n":"Collective noun, singular verb."},"Falls Sie zu einem Gespräch eingeladen werden, übernimmt die Firma die Ausgaben für die Anreise.":{"g":"Falls Sie zu einem Gespräch eingeladen werden, [übernimmt] die Firma die [Ausgaben] für die Anreise.","b":"die Ausgaben übernehmen","t":"V","tr":"If you are invited to an interview, the company will cover your travel costs.","n":"Vowel change e → i: sie übernimmt."},"Wer unzufrieden ist und nur noch seinen Job absitzt, sollte über einen Wechsel nachdenken.":{"g":"Wer unzufrieden ist und nur noch seinen Job [absitzt], sollte über einen Wechsel nachdenken.","b":"absitzen","t":"V","tr":"Anyone who is unhappy and just sitting out their job should consider a change.","n":"Separable verb stays joined at the end of the \"wer\" clause."},"Die neue Stelle hat ihre Erwartungen in jeder Hinsicht übertroffen.":{"g":"Die neue Stelle hat ihre [Erwartungen] in jeder Hinsicht übertroffen.","b":"Erwartung","t":"N","tr":"The new job has exceeded her expectations in every respect.","n":"Plural (-en). \"Erwartungen übertreffen\" = to exceed expectations."},"Wir suchen jemanden, der seine Erfahrungen und eigenen Ideen in das Team einbringt.":{"g":"Wir suchen jemanden, der seine Erfahrungen und eigenen Ideen in das Team [einbringt].","b":"einbringen","t":"V","tr":"We are looking for someone who will bring their experience and ideas to the team.","n":"Separable verb rejoined at the end of the relative clause."},"Seit der Einführung des Onlineshops hat sich die Zahl der Bestellungen verdreifacht.":{"g":"Seit der Einführung des Onlineshops hat sich die Zahl der Bestellungen [verdreifacht].","b":"sich verdreifachen","t":"V","tr":"Since the online shop was launched, the number of orders has tripled.","n":"Reflexive perfect: hat sich verdreifacht. No ge- because of the prefix ver-."},"Im Homeoffice vermischen sich Arbeit und Privatleben oft stärker, als einem lieb ist.":{"g":"Im Homeoffice [vermischen] sich Arbeit und Privatleben oft stärker, als einem lieb ist.","b":"sich vermischen","t":"V","tr":"When working from home, work and private life often blur more than one would like.","n":"Two subjects, so the verb is plural."},"Guerilla-Marketing setzt auf den Überraschungseffekt, um mit wenig Geld viel Aufmerksamkeit zu erzielen.":{"g":"[Guerilla-Marketing] setzt auf den Überraschungseffekt, um mit wenig Geld viel Aufmerksamkeit zu erzielen.","b":"Guerilla-Marketing","t":"N","tr":"Guerrilla marketing relies on surprise to get a lot of attention for little money.","n":"Neuter, used without article as a general concept."},"In einer Krise ist es wichtig, schnell und dennoch überlegt zu agieren.":{"g":"In einer Krise ist es wichtig, schnell und dennoch überlegt zu [agieren].","b":"agieren","t":"V","tr":"In a crisis it is important to act quickly yet thoughtfully.","n":"Infinitive with \"zu\"."},"Da sie in der Branche gut vernetzt ist, kennt sie für fast jedes Problem den richtigen Ansprechpartner.":{"g":"Da sie in der Branche gut [vernetzt] ist, kennt sie für fast jedes Problem den richtigen Ansprechpartner.","b":"gut vernetzt sein","t":"A","tr":"Because she is well connected in the industry, she knows the right contact for almost any problem.","n":"Participle as adjective with \"sein\"."},"Für die Kampagne wollen wir ein kurzes Video aufnehmen, in dem sich die Mitarbeiter vorstellen.":{"g":"Für die Kampagne wollen wir ein kurzes [Video] [aufnehmen], in dem sich die Mitarbeiter vorstellen.","b":"ein Video aufnehmen","t":"V","tr":"For the campaign we want to record a short video in which the staff introduce themselves.","n":"Infinitive after \"wollen\"."},"Vor lauter Aufregung hatte er vergessen, die wichtigsten Unterlagen mitzubringen.":{"g":"Vor lauter [Aufregung] hatte er vergessen, die wichtigsten Unterlagen mitzubringen.","b":"Aufregung","t":"N","tr":"He was so excited that he forgot to bring the most important documents.","n":"\"vor lauter + noun\" = out of sheer …"},"Bis Freitag muss ich eine überzeugende Präsentation ausarbeiten, die wir dem Kunden vorstellen können.":{"g":"Bis Freitag muss ich eine überzeugende Präsentation [ausarbeiten], die wir dem Kunden vorstellen können.","b":"ausarbeiten","t":"V","tr":"By Friday I have to prepare a convincing presentation that we can show the client.","n":"Infinitive after \"muss\"."},"Ihr Profil entspricht genau dem, was wir für diese Position suchen.":{"g":"Ihr [Profil] entspricht genau dem, was wir für diese Position suchen.","b":"Profil","t":"N","tr":"Your profile is exactly what we are looking for for this position.","n":"\"entsprechen\" takes the dative: dem, was …"},"Die Anforderungen an Bewerber sind in den letzten Jahren deutlich gestiegen.":{"g":"Die [Anforderungen] an Bewerber sind in den letzten Jahren deutlich gestiegen.","b":"Anforderung","t":"N","tr":"The demands placed on applicants have risen considerably in recent years.","n":"Plural (-en). \"Anforderungen an + accusative\"."},"Nach dem Studium möchte sie im Bereich des internationalen Handels arbeiten.":{"g":"Nach dem Studium möchte sie im [Bereich] des internationalen Handels arbeiten.","b":"Bereich","t":"N","tr":"After her studies she would like to work in the field of international trade.","n":"\"im Bereich + genitive\" = in the field of."},"Unsere Außendienstmitarbeiter sind im gesamten Bundesgebiet für Kunden unterwegs.":{"g":"Unsere Außendienstmitarbeiter sind im gesamten [Bundesgebiet] für Kunden unterwegs.","b":"Bundesgebiet","t":"N","tr":"Our field staff travel to customers all over the country.","n":"\"im gesamten Bundesgebiet\" = nationwide."},"Auf der Messe hatten wir die Gelegenheit, unsere neuen Produkte einem breiten Publikum vorzustellen.":{"g":"Auf der [Messe] hatten wir die Gelegenheit, unsere neuen Produkte einem breiten Publikum vorzustellen.","b":"Messe","t":"N","tr":"At the trade fair we had the chance to present our new products to a wide audience.","n":"German says \"auf der Messe\", not \"in\"."},"Wer in der späten Schicht arbeitet, kommt oft erst nach Mitternacht nach Hause.":{"g":"Wer in der späten [Schicht] arbeitet, kommt oft erst nach Mitternacht nach Hause.","b":"Schicht","t":"N","tr":"People on the late shift often don't get home until after midnight.","n":"Dative after \"in\" (time or place)."},"Der Schichtdienst stellt für viele Familien eine große Belastung dar.":{"g":"Der [Schichtdienst] stellt für viele Familien eine große Belastung dar.","b":"Schichtdienst","t":"N","tr":"Shift work is a heavy burden for many families.","n":"Masculine subject. \"eine Belastung darstellen\" = to be a burden."},"In diesem Beruf sind Spontaneität und Flexibilität genauso wichtig wie Fachwissen.":{"g":"In diesem Beruf sind [Spontaneität] und Flexibilität genauso wichtig wie Fachwissen.","b":"Spontaneität","t":"N","tr":"In this profession, spontaneity and flexibility are just as important as expertise.","n":"\"-tät\" nouns are feminine. Two subjects, so plural verb."},"Am Ende des Gesprächs überreichte er mir seine Visitenkarte und bat mich, ihn anzurufen.":{"g":"Am Ende des Gesprächs überreichte er mir seine [Visitenkarte] und bat mich, ihn anzurufen.","b":"Visitenkarte","t":"N","tr":"At the end of the conversation he handed me his business card and asked me to call him.","n":"Accusative object, \"seine\" for a feminine noun."},"Die Vorlesung war so gut besucht, dass einige Studierende stehen mussten.":{"g":"Die [Vorlesung] war so gut besucht, dass einige Studierende stehen mussten.","b":"Vorlesung","t":"N","tr":"The lecture was so well attended that some students had to stand.","n":"Feminine subject."},"Könnten Sie bitte näher erläutern, wie Sie das Projekt finanzieren wollen?":{"g":"Könnten Sie bitte näher [erläutern], wie Sie das Projekt finanzieren wollen?","b":"erläutern","t":"V","tr":"Could you please explain in more detail how you intend to fund the project?","n":"Infinitive after \"Könnten Sie\", a polite request."},"Auf Fachmessen lassen sich leicht wertvolle Kontakte zu möglichen Geschäftspartnern knüpfen.":{"g":"Auf Fachmessen lassen sich leicht wertvolle [Kontakte] zu möglichen Geschäftspartnern [knüpfen].","b":"Kontakte knüpfen","t":"V","tr":"Trade fairs make it easy to build valuable contacts with potential business partners.","n":"\"lassen sich … knüpfen\" = can be made."},"Von den Beratern wird erwartet, dass sie mobil sind und häufig auf Reisen gehen.":{"g":"Von den Beratern wird erwartet, dass sie [mobil] sind und häufig auf Reisen gehen.","b":"mobil sein","t":"A","tr":"Consultants are expected to be mobile and to travel frequently.","n":"Adjective with \"sein\", no ending."},"Weil wichtige Genehmigungen fehlten, ist das Bauprojekt ins Stocken geraten.":{"g":"Weil wichtige Genehmigungen fehlten, ist das Bauprojekt [ins] [Stocken] [geraten].","b":"ins Stocken geraten","t":"V","tr":"Because important permits were missing, the building project has stalled.","n":"Perfect with \"sein\": ist … geraten."},"Für die Umsetzung der Idee haben wir nur ein begrenztes Budget zur Verfügung.":{"g":"Für die Umsetzung der Idee haben wir nur ein begrenztes Budget [zur] [Verfügung].","b":"zur Verfügung haben","t":"O","tr":"We only have a limited budget available to put the idea into practice.","n":"Fixed expression: zur Verfügung = at one's disposal."},"Alle Verträge, die noch nicht unterschrieben sind, liegen in der obersten Ablage.":{"g":"Alle Verträge, die noch nicht unterschrieben sind, liegen in der obersten [Ablage].","b":"Ablage","t":"N","tr":"All contracts that have not yet been signed are in the top filing tray.","n":"Dative after \"in\" (location)."},"Der Bereichsleiter trägt die Verantwortung für mehrere Abteilungen mit insgesamt achtzig Beschäftigten.":{"g":"Der [Bereichsleiter] trägt die Verantwortung für mehrere Abteilungen mit insgesamt achtzig Beschäftigten.","b":"Bereichsleiter","t":"N","tr":"The division head is responsible for several departments with eighty employees in total.","n":"Masculine subject; the plural has no ending."},"Der Projektleiter sorgt dafür, dass alle Termine eingehalten werden.":{"g":"Der [Projektleiter] sorgt dafür, dass alle Termine eingehalten werden.","b":"Projektleiter","t":"N","tr":"The project manager makes sure that all deadlines are met.","n":"Masculine subject; \"sorgen dafür, dass\" = to make sure that."},"Bitte reichen Sie die vollständigen Unterlagen bis spätestens Ende des Monats ein.":{"g":"Bitte reichen Sie die vollständigen [Unterlagen] bis spätestens Ende des Monats ein.","b":"Unterlage","t":"N","tr":"Please submit the complete documents by the end of the month at the latest.","n":"Usually plural (-n) in this meaning."},"Als jüngste Mitarbeiterin musste sie erst lernen, sich gegenüber erfahrenen Kollegen durchzusetzen.":{"g":"Als jüngste Mitarbeiterin musste sie erst lernen, sich gegenüber erfahrenen Kollegen [durchzusetzen].","b":"sich durchsetzen","t":"V","tr":"As the youngest employee, she first had to learn to assert herself with experienced colleagues.","n":"Separable verb with \"zu\" in the middle: durch-zu-setzen."},"Für die Verhandlungen brauchen wir jemanden, der durchsetzungsstark und zugleich höflich ist.":{"g":"Für die Verhandlungen brauchen wir jemanden, der [durchsetzungsstark] und zugleich höflich ist.","b":"durchsetzungsstark","t":"A","tr":"For the negotiations we need someone who is assertive and polite at the same time.","n":"Adjective with \"sein\", no ending."},"Sie ist so ehrgeizig, dass sie schon nach zwei Jahren eine Abteilung leiten wollte.":{"g":"Sie ist so [ehrgeizig], dass sie schon nach zwei Jahren eine Abteilung leiten wollte.","b":"ehrgeizig","t":"A","tr":"She is so ambitious that she wanted to head a department after only two years.","n":"Adjective with \"sein\"."},"Wer strukturiert arbeitet, verliert auch bei vielen Aufgaben nicht so leicht den Überblick.":{"g":"Wer [strukturiert] arbeitet, verliert auch bei vielen Aufgaben nicht so leicht den Überblick.","b":"strukturiert","t":"A","tr":"People who work in a structured way don't easily lose track, even with many tasks.","n":"Adverbial use, no ending."},"Teamfähige Bewerber sind bereit, Verantwortung zu teilen und andere zu unterstützen.":{"g":"[Teamfähige] Bewerber sind bereit, Verantwortung zu teilen und andere zu unterstützen.","b":"teamfähig","t":"A","tr":"Applicants who are team players are willing to share responsibility and support others.","n":"Plural with no article: ending -e. Capital only because it starts the sentence."},"Als Freiberufler kann er weitgehend unabhängig entscheiden, wann und wo er arbeitet.":{"g":"Als Freiberufler kann er weitgehend [unabhängig] entscheiden, wann und wo er arbeitet.","b":"unabhängig","t":"A","tr":"As a freelancer he can largely decide for himself when and where he works.","n":"Adverbial use."},"In vielen Branchen fehlt es derzeit an qualifizierten Arbeitskräften.":{"g":"In vielen Branchen fehlt es derzeit an qualifizierten [Arbeitskräften].","b":"Arbeitskraft","t":"N","tr":"Many industries currently lack qualified workers.","n":"\"es fehlt an + dative\". Dative plural adds -n: Arbeitskräfte → Arbeitskräften."},"Die neue Regelung hatte nicht den gewünschten Effekt auf die Motivation der Belegschaft.":{"g":"Die neue Regelung hatte nicht den gewünschten [Effekt] auf die Motivation der Belegschaft.","b":"Effekt","t":"N","tr":"The new rule did not have the desired effect on staff motivation.","n":"\"Effekt auf + accusative\"."},"Der Sender zeigte eine Reportage über Menschen, die täglich weite Strecken zur Arbeit fahren.":{"g":"Der Sender zeigte eine [Reportage] über Menschen, die täglich weite Strecken zur Arbeit fahren.","b":"Reportage","t":"N","tr":"The channel showed a report about people who travel long distances to work every day.","n":"\"eine Reportage über + accusative\"."},"Nicht alle Beschäftigten stehen den geplanten Veränderungen positiv gegenüber.":{"g":"Nicht alle Beschäftigten stehen den geplanten [Veränderungen] positiv gegenüber.","b":"Veränderung","t":"N","tr":"Not all employees view the planned changes positively.","n":"Dative plural with \"gegenüberstehen\"."},"Der Zusammenbruch der Bank hatte weitreichende Folgen für die gesamte Wirtschaft.":{"g":"Der [Zusammenbruch] der Bank hatte weitreichende Folgen für die gesamte Wirtschaft.","b":"Zusammenbruch","t":"N","tr":"The bank's collapse had far-reaching consequences for the whole economy.","n":"Masculine subject followed by the genitive \"der Bank\"."},"Der Vorschlag, eine Vier-Tage-Woche zu testen, stammt von einer jungen Kollegin.":{"g":"Der Vorschlag, eine Vier-Tage-Woche zu testen, [stammt] [von] einer jungen Kollegin.","b":"stammen von","t":"V","tr":"The proposal to trial a four-day week comes from a young colleague.","n":"\"stammen von\" for a person, \"stammen aus\" for a place or time."},"Schon am ersten Tag spürte ich, wie angespannt die Stimmung im Büro war.":{"g":"Schon am ersten Tag [spürte] ich, wie angespannt die Stimmung im Büro war.","b":"spüren","t":"V","tr":"From the very first day I sensed how tense the mood in the office was.","n":"Simple past: spürte."},"Gesucht wird eine Person, die im Umgang mit internationalen Kunden erfahren ist.":{"g":"Gesucht wird eine Person, die im Umgang mit internationalen Kunden [erfahren] ist.","b":"erfahren sein in","t":"A","tr":"We are looking for a person experienced in dealing with international clients.","n":"Adjective with \"sein\". \"erfahren in + dative\"."},"Von seinem Konzept waren die Investoren so begeistert, dass sie sofort zusagten.":{"g":"Von seinem Konzept waren die Investoren so [begeistert], dass sie sofort zusagten.","b":"begeistert","t":"A","tr":"The investors were so enthusiastic about his concept that they agreed immediately.","n":"\"begeistert von + dative\"."},"Die deutliche Steigerung des Umsatzes ist vor allem auf die neue Strategie zurückzuführen.":{"g":"Die deutliche [Steigerung] des Umsatzes ist vor allem auf die neue Strategie zurückzuführen.","b":"Steigerung","t":"N","tr":"The marked increase in sales is mainly due to the new strategy.","n":"Subject, followed by the genitive \"des Umsatzes\"."},"Wer diese Voraussetzungen nicht erfüllt, kann sich leider nicht bewerben.":{"g":"Wer diese Voraussetzungen nicht [erfüllt], kann sich leider nicht bewerben.","b":"erfüllen","t":"V","tr":"Unfortunately, those who do not meet these requirements cannot apply.","n":"\"wer\" takes a singular verb: erfüllt."},"Bei ihren Vorgesetzten hat die Praktikantin einen hervorragenden Eindruck hinterlassen.":{"g":"Bei ihren Vorgesetzten hat die Praktikantin einen hervorragenden Eindruck [hinterlassen].","b":"hinterlassen","t":"V","tr":"The intern left an excellent impression on her superiors.","n":"For this verb the participle looks like the infinitive: hat hinterlassen."},"Ohne die Arbeit vieler Freiwilliger ließe sich der Betrieb kaum am Laufen halten.":{"g":"Ohne die Arbeit vieler Freiwilliger ließe sich der Betrieb kaum [am] [Laufen] [halten].","b":"am Laufen halten","t":"V","tr":"Without the work of many volunteers, operations could hardly be kept going.","n":"\"ließe sich\" (Konjunktiv II) = could be. \"am Laufen\" is a verb used as a noun."},"Er konnte es nicht mit seinem Gewissen vereinbaren, die Kunden zu täuschen.":{"g":"Er konnte es nicht mit seinem [Gewissen] vereinbaren, die Kunden zu täuschen.","b":"Gewissen","t":"N","tr":"He could not reconcile deceiving customers with his conscience.","n":"Dative after \"mit\"."},"Eine Atmosphäre der Offenheit sorgt dafür, dass Probleme frühzeitig angesprochen werden.":{"g":"Eine Atmosphäre der [Offenheit] sorgt dafür, dass Probleme frühzeitig angesprochen werden.","b":"Offenheit","t":"N","tr":"An atmosphere of openness ensures that problems are raised early.","n":"Genitive: der Offenheit. \"-heit\" nouns are feminine."},"Statt den ganzen Text abzulesen, hatte sie sich nur ein paar Stichworte notiert.":{"g":"Statt den ganzen Text abzulesen, hatte sie sich nur ein paar [Stichworte] notiert.","b":"Stichwort","t":"N","tr":"Instead of reading out the whole text, she had just jotted down a few keywords.","n":"Plural after \"ein paar\"."},"Tausende Menschen pendeln jeden Morgen vom Land in die Großstadt und abends wieder zurück.":{"g":"Tausende Menschen [pendeln] jeden Morgen vom Land in die Großstadt und abends wieder zurück.","b":"pendeln","t":"V","tr":"Thousands of people commute from the country to the city every morning and back at night.","n":"Plural subject; same form as the infinitive."},"Ich nehme Bezug auf Ihre Stellenanzeige, die ich gestern auf Ihrer Website gelesen habe.":{"g":"Ich nehme [Bezug] auf Ihre Stellenanzeige, die ich gestern auf Ihrer Website gelesen habe.","b":"Bezug nehmen auf","t":"O","tr":"I am writing with reference to your job advert, which I read on your website yesterday.","n":"Formal letter opening: Bezug nehmen auf + accusative."},"Bevor die Entscheidung fällt, möchte die Chefin mit jedem ein persönliches Gespräch führen.":{"g":"Bevor die Entscheidung fällt, möchte die Chefin mit jedem ein persönliches [Gespräch] [führen].","b":"ein Gespräch führen","t":"V","tr":"Before the decision is made, the boss wants to have a personal talk with everyone.","n":"Infinitive after \"möchte\"."},"Der Bericht beschreibt ausführlich, welche Maßnahmen ergriffen werden sollen.":{"g":"Der Bericht beschreibt [ausführlich], welche Maßnahmen ergriffen werden sollen.","b":"ausführlich","t":"A","tr":"The report describes in detail which measures are to be taken.","n":"Adverbial use."},"Das Team wurde beauftragt, innovative Konzepte für den asiatischen Markt zu entwerfen.":{"g":"Das Team wurde beauftragt, innovative Konzepte für den asiatischen Markt zu [entwerfen].","b":"entwerfen","t":"V","tr":"The team was asked to draft innovative concepts for the Asian market.","n":"Infinitive with \"zu\"."},"Im Verkauf muss man geduldig mit Menschen umgehen können, auch wenn diese unfreundlich sind.":{"g":"Im Verkauf muss man geduldig [mit] [Menschen] [umgehen] können, auch wenn diese unfreundlich sind.","b":"mit Menschen umgehen","t":"V","tr":"In sales you have to be able to deal with people patiently, even when they are unfriendly.","n":"Two infinitives at the end: umgehen können."},"Eine erfahrene Führungskraft weiß, wie man mit unerwarteten Problemen umgeht.":{"g":"Eine erfahrene Führungskraft weiß, wie man [mit] unerwarteten Problemen [umgeht].","b":"umgehen mit","t":"V","tr":"An experienced manager knows how to deal with unexpected problems.","n":"Separable verb rejoined at the end of the \"wie\" clause. \"mit\" + dative."},"Unser Kundendienst ist rund um die Uhr erreichbar, auch an Feiertagen.":{"g":"Unser Kundendienst ist [rund] [um] [die] [Uhr] erreichbar, auch an Feiertagen.","b":"rund um die Uhr","t":"O","tr":"Our customer service is available around the clock, including public holidays.","n":"Fixed expression, never changes."}}</script>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg'),KEY='einsichtlab_v3';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9),shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const norm=s=>String(s??'').normalize('NFC').trim().replace(/\s+/g,' '),key=s=>norm(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),bare=t=>String(t??'').replace(/^(der|die|das|ein|eine|sich)\s+/i,'').trim(),today=()=>new Date().toLocaleDateString('sv');
+const F='fill="currentColor" fill-opacity=".22"';
+const I={home:`<path ${F} d="M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>`,
+lib:`<rect ${F} x="3" y="8" width="14" height="13" rx="3"/><path d="M7 5h11a3 3 0 0 1 3 3v9M7 13h6M7 16.500h4"/>`,
+match:`<rect ${F} x="3" y="3" width="9" height="9" rx="2.5"/><rect x="12" y="12" width="9" height="9" rx="2.5"/><path d="M15 4h2a3 3 0 0 1 3 3v2M9 20H7a3 3 0 0 1-3-3v-2"/>`,
+test:`<rect ${F} x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M8.5 13l2.5 2.5 4.5-5"/>`,
+news:`<path ${F} d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-4 2M7.500 9h6M7.500 12.500h6M7.500 16h3"/>`,
+mem:`<path ${F} d="M12 5.500A3 3 0 0 0 6.500 4.500 3.2 3.2 0 0 0 4.500 9a3.6 3.6 0 0 0 .2 6.200A3.400 3.400 0 0 0 8.500 20 2.800 2.800 0 0 0 12 18.500 2.800 2.800 0 0 0 15.500 20a3.400 3.400 0 0 0 3.800-4.800A3.600 3.600 0 0 0 19.500 9a3.200 3.200 0 0 0-2-4.500A3 3 0 0 0 12 5.500z"/><path d="M12 5.500v13M7.500 10c1.500 0 2.500 1 2.500 2.500M16.500 14c-1.500 0-2.500-1-2.500-2.500"/>`,
+err:`<circle ${F} cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>`,
+folder:`<path ${F} d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`,
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
+const svg=n=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`,ic=n=>`<span class="ico">${svg(n)}</span>`;
+
+/* ---------- state (v3: loads new Unit 1 & Unit 2 PDF sets; migrates custom v2 sets/news/folders/progress) ---------- */
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S){
+  const D=JSON.parse($('#data').textContent);
+  let o=null;try{o=JSON.parse(localStorage.getItem('einsichtlab_v2')||localStorage.getItem('einsichtlab_v1'))}catch(e){}
+  const baseSets=D.units.map(u=>({id:u.id,title:u.title,folder:'f1',at:0,cards:u.words.map(w=>({id:w.id,term:(w.article?w.article+' ':'')+w.word,def:w.en||'',ex:w.example||'',note:w.de||''}))}));
+  const customSets=(o?.sets||[]).filter(s=>s.id!=='u1'&&s.id!=='u2');
+  const folders=o?.folders?.length?o.folders:[{id:'f1',name:'Deutsch B2'}];
+  if(!folders.some(f=>f.id==='f1'))folders.unshift({id:'f1',name:'Deutsch B2'});
+  S={
+    folders,
+    sets:[...baseSets,...customSets],
+    news:o?.news?.length?o.news:D.news.map(n=>({id:n.id,title:n.title,url:'',date:n.date,html:'<p>'+n.parts.join('</p><p>').replace(/{{|}}/g,'')+'</p>',sum:n.parts.join(' ').replace(/{{|}}/g,''),log:[]})),
+    p:o?.p||{},days:o?.days||[],n:o?.n||0,r:o?.r||0,errs:o?.errs||[],lang:o?.lang||'en',
+    theme:o?.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'night':'morning')
+  };
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Storage full – export or delete something')}};
+if(!['morning','night'].includes(S.theme))S.theme='morning';S.lang||='en';S.errs||=[];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.k);t.k=setTimeout(()=>t.style.display='none',2400)};
+const gs=id=>S.sets.find(s=>s.id===id),gn=id=>S.news.find(n=>n.id===id),fn=id=>S.folders.find(f=>f.id===id)?.name||'';
+const fopts=v=>'<option value="">No folder</option>'+S.folders.map(f=>`<option value="${f.id}" ${f.id===v?'selected':''}>${esc(f.name)}</option>`).join('');
+function rec(id,ok){S.n++;S.r+=ok;S.p[id]=ok?(S.p[id]||0)+1:0;const d=new Date().toDateString();if(!S.days.includes(d))S.days.push(d);save()}
+function streak(){let n=0,d=new Date();if(!S.days.includes(d.toDateString()))d.setDate(d.getDate()-1);while(S.days.includes(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
+function dist(a,b){a=a.toLowerCase();b=b.toLowerCase();let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const u=r[j];r[j]=Math.min(u+1,r[j-1]+1,d+(a[i-1]!==b[j-1]));d=u}}return r[b.length]}
+const say=t=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';speechSynthesis.speak(u)};
+
+/* ---------- ui helpers ---------- */
+const pg=h=>{app.innerHTML=`<div class="pg">${h}</div>`},on=(s,f)=>app.querySelectorAll(s).forEach((e,i)=>e.onclick=ev=>f(e,i,ev));
+const hd=(t,r='',s='')=>`<div class="card ph"><div><h2>${t}</h2>${s?`<span class="muted">${s}</span>`:''}</div><div class="row">${r}</div></div>`;
+const kb=f=>on('.key',k=>{f.setRangeText(k.textContent,f.selectionStart,f.selectionEnd,'end');f.focus()}),KEYS=()=>`<div class="row">${[...'äöüßÄÖÜ'].map(k=>`<button class="key">${k}</button>`).join('')}</div>`;
+function modal(h,label,f,w){dlg.className=w?'w':'';dlg.innerHTML=`${h}<div class="row"><button id="mno">Cancel</button>${label?`<button class="pri" id="myes">${label}</button>`:''}</div>`;dlg.open||dlg.showModal();$('#mno').onclick=()=>dlg.close();if(label)$('#myes').onclick=()=>{dlg.close();f()}}
+const inp=(t,v,f)=>{modal(`<label>${t}<input id="iv" value="${esc(v)}"></label>`,'Save',()=>{const x=$('#iv').value.trim();x&&f(x)});$('#iv').focus()};
+const setCard=s=>`<div class="card sc" data-s="${s.id}"><h3>${esc(s.title)}</h3><span class="chip">${s.cards.length} terms</span>${s.src?'<span class="chip">News</span>':''}<div class="muted">${s.folder?'📁 '+esc(fn(s.folder)):'No folder'}</div></div>`,bindSets=()=>on('.sc[data-s]',e=>go('set',e.dataset.s));
+const newFolder=()=>inp('Folder name','',x=>{S.folders.push({id:uid(),name:x});save();render()});
+const newSet=()=>{const s={id:uid(),title:'',folder:R.a?.folder||null,at:Date.now(),cards:[1,2,3].map(()=>({id:uid(),term:'',def:'',ex:''}))};S.sets.push(s);save();go('edit',s.id)};
+
+const fixPl=t=>String(t??'').replace(/,(\s*)(?:["“”„″]|¨)[ \t]*-?(er|e)?(?!\p{L})/gu,', ¨$2');
+
+/* ---------- improved cloze & verb-formation matching ---------- */
+const cleanTerm=t=>String(t??'')
+  .replace(/\*/g,'')
+  .replace(/\([^)]*\)/g,' ')
+  .replace(/\+\s*(Dativ|Akk\.?|Dat\.?|D|A|NS|Gen\.?)\b/gi,' ')
+  .replace(/,\s*-\p{L}*/gu,' ')
+  .replace(/,\s*¨\p{L}*/gu,' ')
+  .replace(/,\s*["„”'’][a-zäöü]+/gi,' ')
+  .replace(/>\s*</g,' / ')
+  .replace(/\b(der|die|das|ein|eine|einen|einem|einer|sich|jdm\.?|etwas|um\.\.\.)\b/gi,' ')
+  .replace(/[=]/g,' / ')
+  .replace(/\s+/g,' ').trim();
+
+function termForms(raw){
+  const cleaned=cleanTerm(raw);
+  const forms=new Set();
+  const add=w=>{w=norm(w).replace(/^[.,;:!?\s-]+|[.,;:!?\s-]+$/g,'');if(w.length>=2)forms.add(w)};
+  // Split principal parts / alternatives like "entwerfen, entwarf, hat entworfen" or "Ankündigung / ankündigen"
+  cleaned.split(/[,;/]/).forEach(part=>{
+    const p=part.trim();if(!p)return;
+    add(p);
+    // For compound verb phrases like "hat entworfen", also add the participle
+    const words=p.split(/\s+/).filter(w=>!/^(hat|ist|haben|sein|sich|mit|bei|an|auf|aus|für|in|von|zu|den|dem|der|die|das|ein|eine|einen|als|um)$/i.test(w));
+    words.forEach(w=>add(w));
+  });
+  return [...forms].sort((a,b)=>b.length-a.length);
+}
+
+const SEP_PREFIXES=['aus','ein','auf','ab','an','zu','vor','nach','mit','weg','zurück','heraus','hinein','zusammen','weiter'];
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
+function cloze(c){
+  if(!c.ex)return null;
+  const ex=c.ex;
+  const forms=termForms(c.term);
+  // 1. Direct match or inflected suffix match (longest first)
+  for(const f of forms){
+    const m=ex.match(new RegExp('(?<![\\p{L}])'+reEsc(f)+'\\p{L}*','iu'));
+    if(m)return{q:ex.replace(m[0],'_____'),a:m[0],forms};
+  }
+  // 2. Stem match (drop common German verb/noun endings)
+  for(const f of forms){
+    if(f.length<4)continue;
+    const stem=f.replace(/(en|eln|ern|n|e|st|t|te|ten|s|es|er|ung)$/i,'');
+    if(stem.length>=4){
+      const m=ex.match(new RegExp('(?<![\\p{L}])'+reEsc(stem)+'\\p{L}*','iu'));
+      if(m)return{q:ex.replace(m[0],'_____'),a:m[0],forms};
+    }
+  }
+  // 3. Separable verb match (e.g., "einbringen" -> "einbringt" / "bringt ... ein")
+  for(const f of forms){
+    for(const pre of SEP_PREFIXES){
+      if(f.toLowerCase().startsWith(pre)&&f.length>pre.length+3){
+        const root=f.slice(pre.length).replace(/(en|n)$/i,'');
+        if(root.length>=3){
+          const m=ex.match(new RegExp('(?<![\\p{L}])'+reEsc(root)+'\\p{L}*','iu'));
+          if(m)return{q:ex.replace(m[0],'_____'),a:m[0],forms};
+        }
+      }
+    }
+  }
+  return null;
+}
+
+const foldUmlaut=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+function checkFillAnswer(input,exact,card,forms){
+  const v=norm(input),vl=v.toLowerCase(),vf=foldUmlaut(v);
+  const candidates=[exact,bare(card.term),cleanTerm(card.term),...(forms||termForms(card.term))].filter(Boolean);
+  const isExact=vl===norm(exact).toLowerCase()||vf===foldUmlaut(norm(exact));
+  if(isExact)return{ok:true,exact:true};
+  const isAlt=candidates.some(a=>{const al=norm(a).toLowerCase();return vl===al||vf===foldUmlaut(al)});
+  if(isAlt)return{ok:true,exact:false};
+  return{ok:false,exact:false};
+}
+
+/* ---------- Quizlet-style file upload parser (.txt, .csv, .tsv, .json) ---------- */
+function parseCSVLine(line){
+  const res=[];let cur='',q=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++}else q=!q}
+    else if(ch===','&&!q){res.push(cur);cur=''}
+    else cur+=ch;
+  }
+  res.push(cur);return res;
+}
+function parseDeckText(text,name=''){
+  const t=String(text||'').trim();if(!t)return[];
+  // JSON format
+  if(name.toLowerCase().endsWith('.json')||t.startsWith('{')||t.startsWith('[')){
+    try{
+      const j=JSON.parse(t);
+      const arr=Array.isArray(j)?j:(j.cards||j.words||j.units?.[0]?.words||[]);
+      return arr.map(c=>({id:uid(),term:norm(c.term||c.word||''),def:norm(c.def||c.en||c.definition||''),ex:norm(c.ex||c.example||'')})).filter(c=>c.term||c.def);
+    }catch(e){}
+  }
+  const lines=t.split(/\r?\n/).filter(l=>l.trim());
+  return lines.map(l=>{
+    let parts;
+    if(l.includes('\t'))parts=l.split('\t');
+    else if(l.includes(';'))parts=l.split(';');
+    else if(l.includes(' - '))parts=l.split(' - ');
+    else if(l.includes(',')&&(name.toLowerCase().endsWith('.csv')||l.startsWith('"')))parts=parseCSVLine(l);
+    else if(l.includes(':'))parts=l.split(':');
+    else parts=[l,'',''];
+    let [term='',def='',ex='']=parts.map(x=>norm(x));term=fixPl(term);
+    return{id:uid(),term,def,ex};
+  }).filter(c=>c.term||c.def);
+}
+/* ---------- JSON and Markdown import: returns [{title,cards}] ---------- */
+const FIELD={term:/^(term|word|front|german|deutsch|begriff|wort)$/i,def:/^(def|definition|meaning|english|englisch|en|back|bedeutung)$/i,ex:/^(ex|example|sentence|beispiel|beispielsatz)$/i,tr:/^(tr|translation|übersetzung|example translation)$/i};
+const mkCard=(term,def,ex,tr)=>{const c={id:uid(),term:fixPl(norm(term)),def:norm(def),ex:norm(ex)};if(c.ex&&norm(tr)){S.tr||={};S.tr[c.ex]=norm(tr)}return c};
+function fromJSON(j){
+  const out=[];
+  const card=o=>{if(Array.isArray(o))return mkCard(...o);if(!o||typeof o!=='object')return null;
+    const get=k=>{const f=Object.keys(o).find(x=>FIELD[k].test(x));return f?o[f]:''};
+    return mkCard((o.article?o.article+' ':'')+get('term'),get('def'),get('ex'),get('tr'))};
+  const add=(title,arr)=>{const cards=arr.map(card).filter(c=>c&&(c.term||c.def));if(cards.length)out.push({title:norm(title),cards})};
+  const walk=(o,title)=>{
+    if(Array.isArray(o)){const groups=o.filter(x=>x&&(x.cards||x.words||x.terms));groups.length?groups.forEach(g=>walk(g,title)):add(title,o);return}
+    if(!o||typeof o!=='object')return;
+    const list=o.cards||o.words||o.terms,groups=o.units||o.sets;
+    if(Array.isArray(list))add(o.title||o.name||title,list);
+    else if(groups)walk(groups,title);
+    else if(Object.values(o).every(v=>typeof v==='string'))add(title,Object.entries(o));
+  };
+  walk(j,'');return out;
+}
+function fromMarkdown(text){
+  const out=[];let set={title:'',cards:[]},head=null,last=null;
+  const push=()=>{if(set.cards.length)out.push(set)},clean=x=>String(x??'').replace(/<br\s*\/?>/gi,' ').replace(/\*\*|__|`/g,'').replace(/^\s*[*_](.*)[*_]\s*$/,'$1').trim();
+  const add=(a,b,c,d)=>{last=mkCard(clean(a),clean(b),clean(c),clean(d));if(last.term||last.def)set.cards.push(last)};
+  const lines=text.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n/,'').split(/\r?\n/);
+  for(let n=0;n<lines.length;n++){
+    const raw=lines[n],l=raw.trim();
+    if(!l){head=null;continue}
+    if(/^```/.test(l))continue;
+    const h=l.match(/^#{1,6}\s+(.*)/);if(h){push();set={title:clean(h[1]),cards:[]};head=last=null;continue}
+    if(l.startsWith('|')){
+      const cells=l.replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(x=>x.replace(/\\\|/g,'|').trim());
+      if(cells.every(x=>/^:?-+:?$/.test(x)))continue;
+      if(/^\|?\s*:?-{2,}/.test((lines[n+1]||'').trim())){const at=k=>cells.findIndex(x=>FIELD[k].test(clean(x)));head=['term','def','ex','tr'].map((k,i)=>{const p=at(k);return p<0?i:p});continue}
+      add(...(head||[0,1,2,3]).map(i=>cells[i]));continue;
+    }
+    const sub=l.match(/^(?:>\s*|(?:[-*+]\s+)?(?:example|beispiel|ex)\s*:\s*)(.*)/i),tl=l.match(/^(?:>\s*|[-*+]\s+)?(?:translation|übersetzung)\s*:\s*(.*)/i);
+    if(tl){if(last?.ex){S.tr||={};S.tr[last.ex]=clean(tl[1])}continue}
+    if(sub||(/^\s{2,}/.test(raw)&&last)){if(last)last.ex=norm(last.ex+' '+clean(sub?sub[1]:l.replace(/^[-*+]\s+/,'')));continue}
+    const body=l.replace(/^(?:[-*+]|\d+[.)])\s+/,''),p=body.split(/\t|\s*::\s*|\s+[—–=-]\s+|\s*;\s*|:\s+/);
+    if(p.length>1)add(p[0],p[1],p.slice(2).join(' – '));
+  }
+  push();return out;
+}
+function parseImport(text,name=''){
+  const t=String(text||'').replace(/^\uFEFF/,'').trim();if(!t)return[];
+  if(/\.(md|markdown)$/i.test(name))return fromMarkdown(t);
+  if(/\.json$/i.test(name)||/^[\[{]/.test(t)){try{return fromJSON(JSON.parse(t))}catch(e){if(/\.json$/i.test(name))throw e}}
+  const cards=parseDeckText(t,name);return cards.length?[{title:'',cards}]:[];
+}
+function openUploadModal(targetFolder=null){
+  let groups=[],fileTitle='';
+  modal(`<h3>Upload study set file</h3>
+    <p class="muted">Choose a <b>.json</b>, <b>.md</b>, <b>.txt</b>, <b>.csv</b> or <b>.tsv</b> file.</p>
+    <div id="dz" class="dz" tabindex="0"><b>Drop file here or click to choose</b></div>
+    <input type="file" id="uf" accept=".json,.md,.markdown,.txt,.csv,.tsv,application/json,text/markdown,text/plain,text/csv" hidden>
+    <details><summary>Show JSON and Markdown examples</summary><pre class="pv">{"title": "Unit 3: Kultur", "cards": [
+  {"term": "die Bühne, -n", "def": "stage",
+   "ex": "Sie steht auf der Bühne.",
+   "translation": "She is on stage."}
+]}</pre><pre class="pv"># Unit 3: Kultur
+
+| Term | Definition | Example |
+|---|---|---|
+| die Bühne, -n | stage | Sie steht auf der Bühne. |
+
+- **der Beifall** — applause
+  > Der Beifall war groß.</pre></details>
+    <label>Set title<input id="ut" placeholder="e.g. Unit 3: Kultur"></label>
+    <label>Folder<select id="ufo">${fopts(targetFolder||R.a?.folder||'')}</select></label>
+    <div id="upv"></div>`,'Import',()=>{
+      if(!groups.length){toast('Please choose a valid file with cards first');return}
+      const typed=$('#ut').value.trim(),one=groups.length===1,folder=$('#ufo').value||null;
+      const made=groups.map((g,i)=>({id:uid(),title:(one&&typed)||g.title||(typed||fileTitle||'Uploaded set')+(one?'':' '+(i+1)),folder,at:Date.now(),cards:g.cards}));
+      S.sets.push(...made);save();toast(`Imported ${made.reduce((n,x)=>n+x.cards.length,0)} cards`);one?go('set',made[0].id):go('lib');
+    },1);
+  const dz=$('#dz'),uf=$('#uf'),upv=$('#upv'),ut=$('#ut');
+  const handle=async f=>{
+    if(!f)return;
+    fileTitle=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
+    let err='Could not find any cards in this file.';
+    try{groups=parseImport(await f.text(),f.name)}catch(e){groups=[];err='This JSON file has a syntax error: '+e.message}
+    if(!groups.length){upv.innerHTML=`<p class="bad">${esc(err)}</p>`;return}
+    ut.value=groups.length===1?groups[0].title||fileTitle:'';ut.disabled=groups.length>1;
+    ut.placeholder=groups.length>1?'Each set keeps its own title':'';
+    const all=groups.flatMap(g=>g.cards);
+    upv.innerHTML=`<div class="row"><span class="chip">${all.length} cards ready</span><small class="muted">${esc(f.name)}</small></div>
+      ${groups.length>1?`<p>${groups.map((g,i)=>`<span class="chip">${esc(g.title||'Set '+(i+1))} (${g.cards.length})</span>`).join('')}</p>`:''}
+      <div class="pv">${all.slice(0,5).map(c=>`<div><b>${esc(c.term)}</b> — ${esc(c.def)}${c.ex?`<br><small class="muted">${esc(c.ex)}</small>`:''}</div>`).join('')}${all.length>5?`<div class="muted">…and ${all.length-5} more</div>`:''}</div>`;
+  };
+  dz.onclick=()=>uf.click();
+  uf.onchange=e=>handle(e.target.files[0]);
+  dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};
+  dz.ondragleave=()=>dz.classList.remove('over');
+  dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');handle(e.dataTransfer.files[0])};
+}
+
+/* ---------- news import: keep images, captions and links ---------- */
+const SKIP=/^(script|style|iframe|form|button|svg|nav|footer|aside|video|audio|select|input|template|head|dialog)$/,KEEP=/^(h[1-4]|p|ul|ol|li|blockquote|figure|figcaption|strong|em|b|i|br|u|sub|sup|time)$/;
+function clean(src,base){const d=new DOMParser().parseFromString(src,'text/html'),r=d.querySelector('article')||d.querySelector('main')||d.body,o=document.createElement('div'),ab=u=>{try{return new URL(u,base||location.href).href}catch(e){return ''}},seen=new Set();
+(function w(n,o){for(const c of n.childNodes){if(c.nodeType===3){o.append(c.textContent);continue}if(c.nodeType!==1)continue;const t=c.tagName.toLowerCase();if(SKIP.test(t))continue;let e=o;
+if(t==='img'){const P=c.parentElement,V=[],add=v=>{v=String(v||'').trim();if(v.startsWith('data:'))return v.length>=400&&V.push(v);v.split(',').reverse().forEach(x=>{x=x.trim().split(/\s+/)[0];x&&V.push(x)})},TP=/\$?\{formatId\}|%7BformatId%7D/i,ex=u=>TP.test(u)?['906','605','604','303','6'].map(f=>u.replace(new RegExp(TP.source,'ig'),f)):[u];
+[...c.attributes].forEach(at=>!/^(alt|title|class|id|width|height|sizes|style|loading|decoding|fetchpriority|referrerpolicy|crossorigin)$/i.test(at.name)&&add(at.value));if(P&&P.tagName==='PICTURE')P.querySelectorAll('source').forEach(s=>[...s.attributes].forEach(at=>/src/i.test(at.name)&&add(at.value)));
+let L=[...new Set(V.flatMap(ex).map(u=>u.startsWith('data:')?u:ab(u)).filter(u=>/^(https?:|data:image)/.test(u)))];const vr=[];L.forEach(u=>{if(u.startsWith('data:'))return;if(/\.jpe?g(\?|$)/i.test(u))vr.push(u.replace(/\.jpe?g/i,m=>/jpeg/i.test(m)?'.jpg':'.jpeg'));const m=u.match(/static\.dw\.com\/image\/(\d+)_/);if(m)['906.jpeg','906.jpg','605.jpeg','605.jpg','906.webp'].forEach(x=>vr.push('https://static.dw.com/image/'+m[1]+'_'+x))});L=[...new Set([...L,...vr])];L=[...L.filter(u=>/\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(u)),...L.filter(u=>!/\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(u))];
+if(L.length&&!L.some(u=>seen.has(u))){L.forEach(u=>seen.add(u));const i=document.createElement('img');i.src=L[0];i.alt=c.getAttribute('alt')||'';i.referrerPolicy='no-referrer';const al=L.slice(1).filter(u=>!u.startsWith('data:')).slice(0,14);if(al.length)i.setAttribute('data-alt',al.join('|'));o.append(i)}continue}
+if(t==='a'){const h=ab(c.getAttribute('href')||'');if(/^https?:/.test(h)){e=document.createElement('a');e.href=h;e.target='_blank';e.rel='noopener'}}else if(KEEP.test(t))e=document.createElement(t);
+if(e!==o)o.append(e);w(c,e)}})(r,o);
+const og=d.querySelector('meta[property="og:image"]')?.content;if(og&&!o.querySelector('img')&&/^https?:/.test(ab(og))){const f=document.createElement('figure'),i=document.createElement('img');i.src=ab(og);i.referrerPolicy='no-referrer';f.append(i);o.prepend(f)}
+const title=(o.querySelector('h1')||d.querySelector('h1'))?.textContent.trim()||d.title||'';o.querySelector('h1')?.remove();
+o.querySelectorAll('p,li,figure,figcaption,blockquote').forEach(e=>!e.textContent.trim()&&!e.querySelector('img')&&e.remove());return{title,html:o.innerHTML}}
+async function pull(u){for(const f of[u,'https://api.allorigins.win/raw?url='+encodeURIComponent(u),'https://corsproxy.io/?'+encodeURIComponent(u)]){try{const r=await fetch(f);if(r.ok){const t=await r.text();if(t.length>500)return t}}catch(e){}}throw 0}
+function mk(o){const n={id:uid(),title:o.title||'Untitled article',url:o.url||'',date:today(),html:o.html,sum:'',log:[]};S.news.push(n);save();go('read',{id:n.id})}
+function addNews(){modal(`<h3>Add article</h3><label>Article URL<input id="u" placeholder="https://www.dw.com/de/…"></label><div class="row"><button class="pri" id="ft">Import from URL</button><span id="ms" class="muted"></span></div><hr><b>Or copy &amp; paste (keeps images and links)</b><label>Title<input id="nt"></label><div id="pz" class="pz" contenteditable="true" data-ph="Paste the article here…"></div>`,'Save pasted text',()=>{if($('#pz').textContent.trim()||$('#pz').querySelector('img'))mk({title:$('#nt').value.trim(),url:$('#u').value.trim(),html:$('#pz').innerHTML})},1);
+$('#ft').onclick=async()=>{const u=$('#u').value.trim();if(!/^https?:/.test(u))return;$('#ms').textContent='Loading…';try{const r=clean(await pull(u),u);if(r.html.replace(/<[^>]+>/g,'').length<300)throw 0;dlg.close();mk({...r,url:u})}catch(e){$('#ms').textContent='Could not read this page – copy the article and paste it below.'}};
+$('#pz').onpaste=e=>{const h=e.clipboardData.getData('text/html');e.preventDefault();let c;if(h){const r=clean(h,$('#u').value.trim()||undefined);if(!$('#nt').value)$('#nt').value=r.title;c=r.html}else c=esc(e.clipboardData.getData('text/plain')).split(/\n+/).map(p=>`<p>${p}</p>`).join('');document.execCommand('insertHTML',false,c)}}
+
+/* ---------- recall scoring ---------- */
+function diff(a,b){const A=a.map(key),B=b.map(key),m=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)m[i][j]=A[i]===B[j]?1+m[i+1][j+1]:Math.max(m[i+1][j],m[i][j+1]);
+let i=0,j=0,o=[];while(i<a.length||j<b.length){if(i<a.length&&j<b.length&&A[i]===B[j]){o.push(esc(b[j]));i++;j++}else if(j<b.length&&(i>=a.length||m[i][j+1]>=m[i+1][j]))o.push(`<mark>${esc(b[j++])}</mark>`);else o.push(`<s class="muted">${esc(a[i++])}</s>`)}return{pct:Math.round(m[0][0]/Math.max(b.length,1)*100),html:o.join(' ')}}
+const wc=s=>(s.match(/\p{L}[\p{L}'’-]*/gu)||[]).length;
+const errCards=()=>{const all=S.sets.flatMap(s=>s.cards),m=new Map();S.errs.forEach(e=>m.has(e.cid)||m.set(e.cid,all.find(c=>c.id===e.cid)||{id:e.cid,term:e.term,def:e.def,ex:e.ex}));return[...m.values()]};
+async function lookup(w){const t=bare(w),vs=[...new Set([t,t[0].toUpperCase()+t.slice(1),t[0].toLowerCase()+t.slice(1)])],tx=h=>new DOMParser().parseFromString('<p>'+h+'</p>','text/html').body.textContent.trim();
+for(const v of vs){try{const r=await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(v));if(!r.ok)continue;const j=await r.json(),L=(j.de||[]).flatMap(e=>(e.definitions||[]).map(d=>({pos:e.partOfSpeech||'',def:tx(d.definition||''),ex:[...(d.parsedExamples||[]).map(x=>tx(x.example||'')),...(d.examples||[]).map(tx)].filter(Boolean).slice(0,3)}))).filter(x=>x.def);if(L.length)return L}catch(e){}}
+try{const j=await(await fetch('https://api.mymemory.translated.net/get?langpair=de|en&q='+encodeURIComponent(t))).json(),x=j.responseData?.translatedText;if(x)return[{pos:'translation',def:x,ex:[]}]}catch(e){}return[]}
+async function lkp(term,cb){const q=encodeURIComponent(bare(term));modal(`<h3>Look up “${esc(bare(term))}”</h3><div id="lk" class="muted">Loading…</div><div class="row"><a href="https://www.dict.cc/?s=${q}" target="_blank" rel="noopener">dict.cc ↗</a><a href="https://www.dwds.de/?q=${q}" target="_blank" rel="noopener">DWDS ↗</a><a href="https://en.wiktionary.org/wiki/${q}#German" target="_blank" rel="noopener">Wiktionary ↗</a></div>`,'',null,1);
+const L=await lookup(term);if(!dlg.open)return;if(!L.length){$('#lk').textContent='Nothing found, or the dictionary is not reachable from here. Try the links below.';return}
+$('#lk').className='';$('#lk').innerHTML=L.slice(0,8).map((x,i)=>`<div class="card"><small class="muted">${esc(x.pos)}</small><div><b>${esc(x.def)}</b></div>${x.ex.map((e,j)=>`<p lang="de"><i>${esc(e)}</i> <button data-i="${i}" data-j="${j}">Use both</button></p>`).join('')}<button class="pri" data-i="${i}">Use definition</button></div>`).join('');
+$('#lk').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.i];dlg.close();cb({def:x.def,ex:b.dataset.j!==undefined?x.ex[+b.dataset.j]:''})})}
+
+/* ---------- views ---------- */
+let R={v:'home'},pend=null;
+const V={
+home(){const all=S.sets.flatMap(s=>s.cards),m=all.filter(c=>S.p[c.id]>=3).length,pc=(a,b)=>b?Math.round(a/b*100):0,rc=[...S.sets].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,6);
+pg(`<section class="hero"><h1>Jeden Tag eine neue Einsicht.</h1><div>${S.news.some(n=>n.date===today())?'✓ You added an article today.':'No article yet today – find one on Deutsche Welle.'}</div><div class="row"><button class="main" id="a1">Add today’s article</button><button id="a2">Create a set</button></div></section>
+<div class="stats">${[[all.length,'cards'],[pc(m,all.length)+'%','mastered'],[pc(S.r,S.n)+'%','accuracy'],[streak()+' 🔥','day streak']].map(([v,k])=>`<div class="card"><b>${v}</b><span class="muted">${k}</span></div>`).join('')}</div><h3 class="sec">Recent</h3><div class="sets">${rc.map(setCard).join('')}</div>`);bindSets();$('#a1').onclick=addNews;$('#a2').onclick=newSet},
+lib(a={}){const fo=a.folder,tab=fo?'sets':a.tab||'sets';
+pg(hd(fo?'📁 '+esc(fn(fo)):'Your library',(fo?'<button id="rn">Rename</button><button id="dl">Delete folder</button><button id="al">← All sets</button>':'<button id="nf">+ Folder</button>')+'<button id="ufb">Upload file</button><button class="pri" id="ns">+ New set</button>')+(fo?'':`<div class="card tabs">${[['sets','Sets'],['folders','Folders'],['news','News cards']].map(([k,l])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${l}</button>`).join('')}</div>`)+`<input id="lq" placeholder="Search sets, terms, definitions…" value="${esc(a.q||'')}"><div id="ls"></div>`);
+const L=()=>{const q=$('#lq').value.toLowerCase(),hit=s=>(s.title+' '+s.cards.map(c=>c.term+' '+c.def).join(' ')).toLowerCase().includes(q),E='<p class="card muted">Nothing here yet.</p>';
+$('#ls').innerHTML=tab==='folders'?`<div class="sets">${S.folders.filter(f=>f.name.toLowerCase().includes(q)).map(f=>`<div class="card sc" data-f="${f.id}"><h3>📁 ${esc(f.name)}</h3><span class="chip">${S.sets.filter(s=>s.folder===f.id).length} sets</span></div>`).join('')||E}</div>`:`<div class="sets">${S.sets.filter(s=>(tab==='news'?s.src:!s.src&&(!fo||s.folder===fo))&&hit(s)).map(setCard).join('')||E}</div>`;bindSets();on('[data-f]',e=>go('lib',{folder:e.dataset.f}))};
+$('#lq').oninput=L;$('#ufb').onclick=()=>openUploadModal(fo||null);$('#ns').onclick=newSet;if($('#nf'))$('#nf').onclick=newFolder;on('[data-t]',e=>go('lib',{tab:e.dataset.t,q:$('#lq').value}));
+if(fo){$('#al').onclick=()=>go('lib');$('#rn').onclick=()=>inp('Folder name',fn(fo),x=>{S.folders.find(f=>f.id===fo).name=x;save();render()});$('#dl').onclick=()=>modal('<p>Delete this folder? Its sets stay in your library.</p>','Delete',()=>{S.sets.forEach(s=>s.folder===fo&&(s.folder=null));S.folders=S.folders.filter(f=>f.id!==fo);save();go('lib')})}L()},
+set(id){const s=gs(id);if(!s)return go('lib');s.at=Date.now();save();let w=[...s.cards],i=0,rev=false;
+pg(hd(esc(s.title),'<button id="ed">Edit</button><button id="dl">Delete</button>',`${s.cards.length} terms${s.src?' · saved from News':''}`)+`<div class="row"><select id="fo" aria-label="Folder">${fopts(s.folder)}</select><span class="sp"></span><button class="pri" id="m1">Fill in the blank</button><button class="pri" id="m2">Multiple choice</button><button id="m3">Match</button><button id="m4">Test</button></div>`+
+(s.cards.length?`<div class="stage"><div class="flip" tabindex="0" role="button"><div class="card face"></div><div class="card face"></div></div></div><div class="row center"><button id="pv">←</button><b class="chip" id="cn"></b><button id="nx" class="pri">→</button></div><div class="row center"><button id="rv">Reverse</button><button id="sh">Shuffle</button><button id="au">🔊</button></div>`:'<p class="card">No cards yet – press Edit to add some.</p>')+`<h3 class="sec">Terms</h3>`+s.cards.map(c=>`<div class="card tr"><b>${esc(c.term)}</b><span>${esc(c.def)}</span><div><i class="muted" lang="de">${esc(c.ex)}</i>${trBtn(c.ex)}</div></div>`).join(''));
+$('#ed').onclick=()=>go('edit',id);$('#dl').onclick=()=>modal('<p>Delete this set?</p>','Delete',()=>{S.sets=S.sets.filter(x=>x.id!==id);save();go('lib')});$('#fo').onchange=()=>{s.folder=$('#fo').value||null;save();toast('Saved')};$('#m1').onclick=()=>go('play',{id,mode:'fill'});$('#m2').onclick=()=>go('play',{id,mode:'mc'});$('#m3').onclick=()=>{M=null;go('match',{id,start:1})};$('#m4').onclick=()=>{T=null;go('test',{ids:[id]})};
+if(s.cards.length){const f=$('.flip'),[a,b]=f.children,draw=()=>{const c=w[i],T=`<span class="big" lang="de">${esc(c.term)}</span>`,D=`<span class="big">${esc(c.def)}</span>${c.ex?`<p lang="de"><i>${esc(c.ex)}</i></p>${trBtn(c.ex)}`:''}${c.note?`<small>DE: ${esc(c.note)}</small>`:''}`;f.style.transition='none';f.classList.remove('turn');a.innerHTML=rev?D:T;b.innerHTML=rev?T:D;f.offsetWidth;f.style.transition='';$('#cn').textContent=`${i+1} / ${w.length}`},mv=d=>{i=(i+d+w.length)%w.length;draw()};
+f.onclick=()=>f.classList.toggle('turn');$('#pv').onclick=()=>mv(-1);$('#nx').onclick=()=>mv(1);$('#rv').onclick=()=>{rev=!rev;draw()};$('#sh').onclick=()=>{w=shuf(w);i=0;draw()};$('#au').onclick=()=>say(w[i].term);draw()}},
+edit(id){const s=gs(id);if(!s)return go('lib');pg(hd('Edit set','<button class="pri" id="dn">Done</button>')+`<div class="card"><input id="tt" placeholder="Title, e.g. Unit 2: Reisen" value="${esc(s.title)}"><div class="row"><select id="fo">${fopts(s.folder)}</select><button id="bi">Bulk import</button></div></div><div id="rows"></div><div class="row"><button class="pri" id="ad">+ Add card</button></div>`);
+const rows=$('#rows'),paint=f=>{rows.innerHTML=s.cards.map((c,i)=>`<div class="card er" data-i="${i}"><b class="muted">${i+1}</b><input data-k="term" placeholder="Term (e.g. die Herkunft)" value="${esc(c.term)}"><input data-k="def" placeholder="Definition (English)" value="${esc(c.def)}"><textarea data-k="ex" rows="2" placeholder="Example sentence containing the term">${esc(c.ex)}</textarea><div class="row" style="flex-wrap:nowrap"><button data-l aria-label="Look up">🔍</button><button data-x aria-label="Delete card">✕</button></div></div>`).join('');if(f)rows.querySelector('.er:last-child input')?.focus()};
+rows.oninput=e=>{const k=e.target.dataset.k;if(k){s.cards[+e.target.closest('.er').dataset.i][k]=e.target.value;save()}};rows.onclick=e=>{const l=e.target.closest('[data-l]');if(l){const c=s.cards[+l.closest('.er').dataset.i];if(!c.term.trim())return toast('Enter a term first');lkp(c.term,r=>{c.def=r.def;if(r.ex)c.ex=r.ex;save();paint()});return}const b=e.target.closest('[data-x]');if(b){s.cards.splice(+b.closest('.er').dataset.i,1);save();paint()}};
+$('#tt').oninput=()=>{s.title=$('#tt').value;save()};$('#fo').onchange=()=>{s.folder=$('#fo').value||null;save()};$('#ad').onclick=()=>{s.cards.push({id:uid(),term:'',def:'',ex:''});save();paint(1)};
+$('#bi').onclick=()=>modal('<h3>Bulk import</h3><p class="muted">One card per line: term ; definition ; example (tab or ; separated)</p><textarea id="bt" rows="8"></textarea>','Import',()=>{const v=$('#bt').value,md=/^\s*(\||#|[-*+]\s)/.test(v);try{parseImport(v,md?'x.md':'').forEach(g=>s.cards.push(...g.cards))}catch(e){toast('Could not read that text')}save();paint()});
+$('#dn').onclick=()=>{s.cards=s.cards.filter(c=>c.term.trim()||c.def.trim());s.cards.forEach(c=>c.term=fixPl(c.term));s.title=s.title.trim()||'Untitled set';save();go('set',id)};paint()},
+play({id,mode}){const s=id==='errs'?{title:'Mistakes',cards:errCards()}:gs(id),back=()=>id==='errs'?go('err'):go('set',id),Q=shuf(s.cards.filter(c=>c.term&&(c.ex||c.def))).map(c=>({c,z:cloze(c)}));let i=0,ok=0;const miss=[];if(!Q.length)return go('set',id);
+const next=(g,given,cor)=>{const c=Q[i].c;rec(c.id,g);if(g)ok++;else{miss.push(c);S.errs.unshift({t:Date.now(),cid:c.id,term:c.term,def:c.def,ex:c.ex,given:given||'',cor:cor||'',mode,set:s.title});S.errs.length=Math.min(S.errs.length,400);save()}i++;step()};
+const step=()=>{if(i>=Q.length){pg(`<div class="card"><h2>${ok} / ${Q.length}</h2>${miss.map(c=>`<p class="bad">✗ ${esc(c.term)} – ${esc(c.def)}</p>`).join('')}<div class="row"><button class="pri" id="ag">New round</button><button id="xt">Back to set</button></div></div>`);$('#ag').onclick=()=>go('play',{id,mode});$('#xt').onclick=back;return}
+const{c,z}=Q[i],A=z?[z.a,bare(c.term)]:[c.term,bare(c.term)];
+pg(`<div class="card ph"><button id="xt">← Exit</button><div class="bar" style="flex:1;background:var(--soft)"><i style="width:${i/Q.length*100}%"></i></div><b>${i+1}/${Q.length}</b></div><div class="card">${z?`<div class="cz" lang="de">${esc(z.q).replace('_____','<span class="bl"></span>')}</div><p class="muted">Hint: ${esc(c.def)}</p>`:`<div class="cz">${esc(c.def)}</div>`}<div id="in"></div></div>`);$('#xt').onclick=back;
+if(mode==='mc'){const pool=[...new Set(S.sets.flatMap(x=>x.cards).map(x=>z?bare(cleanTerm(x.term)||x.term):x.term).filter(Boolean))].filter(t=>t.toLowerCase()!==A[0].toLowerCase()&&t.toLowerCase()!==bare(c.term).toLowerCase()),opts=shuf([A[0],...shuf(pool).slice(0,3)]);$('#in').innerHTML=opts.map((o,j)=>`<button class="opt" data-v="${esc(o)}" lang="de"><b>${'ABCD'[j]}</b>${esc(o)}</button>`).join('');
+on('.opt',b=>{const g=b.dataset.v===A[0];app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;x.dataset.v===A[0]&&x.classList.add('ok')});b.classList.add(g?'ok':'bad');setTimeout(()=>next(g,b.dataset.v,A[0]),g?700:1600)})}
+else{$('#in').innerHTML=`<input class="ans" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the missing word">${KEYS()}<div class="row"><button class="pri" id="go">Check</button></div><p id="fb"></p>`;const f=$('.ans');let res=null,gv='';kb(f);
+const go_=()=>{if(res!==null)return next(res,gv,A[0]);const v=norm(f.value);if(!v)return;const chk=checkFillAnswer(v,A[0],c,z?.forms);res=chk.ok;gv=v;$('#fb').innerHTML=chk.ok?(chk.exact?'<b class="ok">Correct!</b>':`<b class="ok">Correct!</b> <span class="muted">(In this sentence: <b>${esc(A[0])}</b>)</span>`):`<b class="bad">${dist(v,A[0])<3?'Almost':'Wrong'}</b> ${esc(v)} → <b>${esc(A[0])}</b>`;$('#go').textContent='Next'};$('#go').onclick=go_;f.onkeydown=e=>{if(e.key==='Enter')go_()};f.focus()}};step()},
+news(){pg(hd('News','<button class="pri" id="an">+ Add article</button>','One Deutsche Welle article every day')+`<div class="sets">${[...S.news].reverse().map(n=>{const th=n.html.match(/<img[^>]+src="([^"]+)"/)?.[1],k=gs('n_'+n.id)?.cards.length||0;return`<div class="card sc" data-n="${n.id}">${th?`<img class="th" referrerpolicy="no-referrer" loading="lazy" src="${th}" alt="" onerror="this.remove()">`:''}<h3>${esc(n.title)}</h3><span class="chip">${n.date}</span><span class="chip">${k} words</span>${n.sum?'<span class="chip">summary ✓</span>':''}</div>`}).join('')||'<p class="card">No articles yet.</p>'}</div>`);$('#an').onclick=addNews;on('[data-n]',e=>go('read',{id:e.dataset.n}))},
+read(a){const n=gn(a.id);if(!n)return go('news');const tab=a.tab||'read';
+pg(hd(esc(n.title),`<button id="bk">← News</button><button id="t1" ${tab==='read'?'aria-current="page"':''}>Read</button><button id="t2" ${tab==='sum'?'aria-current="page"':''}>Summary</button><button id="dn">Delete</button>`,`${n.date}${n.url?` · <a href="${esc(n.url)}" target="_blank" rel="noopener">source ↗</a>`:''}`)+(tab==='read'?`<div class="rd"><div class="card art" lang="de"><div id="body">${n.html.replace(/<img /g,'<img referrerpolicy="no-referrer" ')}</div></div><aside class="card" id="pn"></aside></div>`:`<div class="card"><h3>Your summary (~200 words)</h3><textarea id="sm" rows="12" lang="de" placeholder="Write your own summary in German…">${esc(n.sum||'')}</textarea><div class="row"><b id="wc"></b><span class="sp"></span><button id="up">Upload .txt</button><input type="file" id="fl" accept=".txt,.md,text/plain" hidden><button class="pri" id="sv">Save</button><button id="pr">Learn by heart →</button></div></div>`));
+$('#bk').onclick=()=>go('news');$('#t1').onclick=()=>go('read',{id:n.id});$('#t2').onclick=()=>go('read',{id:n.id,tab:'sum'});$('#dn').onclick=()=>modal('<p>Delete this article, its summary and its cards?</p>','Delete',()=>{S.news=S.news.filter(x=>x.id!==n.id);S.sets=S.sets.filter(x=>x.id!=='n_'+n.id);save();go('news')});
+if(tab==='sum'){const sm=$('#sm'),upd=()=>{const k=wc(sm.value),e=$('#wc');e.textContent=k+' / ~200 words';e.className=k>=170&&k<=230?'ok':'muted'};sm.oninput=upd;upd();$('#up').onclick=()=>$('#fl').click();$('#fl').onchange=async e=>{sm.value=await e.target.files[0].text();upd()};$('#sv').onclick=()=>{n.sum=sm.value.trim();save();toast('Summary saved')};$('#pr').onclick=()=>{n.sum=sm.value.trim();save();n.sum?go('prac',{id:n.id}):toast('Write a summary first')};return}
+const body=$('#body'),pn=$('#pn'),bh=()=>{const c=body.cloneNode(true);c.querySelectorAll('.ib').forEach(e=>e.remove());return c.innerHTML},list=()=>{const s=gs('n_'+n.id);pn.innerHTML=`<h3>Flashcards from this article</h3><p class="muted">Select a word or phrase in the text, then press “＋ Flashcard”. The sentence becomes the example.</p>${(s?.cards||[]).map((c,j)=>`<div class="tr"><b>${esc(c.term)}</b><span>${esc(c.def)}</span><button data-x="${j}" aria-label="Delete">✕</button></div>`).join('')}<div class="row">${s?.cards.length?'<button class="pri" id="so">Open set</button>':''}<button id="ee">${body.isContentEditable?'Done editing':'Edit text'}</button></div>`;
+pn.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{s.cards.splice(+b.dataset.x,1);save();list()});if($('#so'))$('#so').onclick=()=>go('set',s.id);$('#ee').onclick=()=>{const e=!body.isContentEditable;body.contentEditable=e;if(!e){n.html=bh();save()}list()}};
+body.querySelectorAll('img').forEach(i=>{const fix=()=>{const al=(i.dataset.alt||'').split('|').filter(Boolean);if(al.length){i.dataset.alt=al.slice(1).join('|');i.src=al[0]}else if(!i.nextElementSibling?.classList.contains('ib')){const l=document.createElement('a');l.className='ib';l.contentEditable=false;l.href=i.getAttribute('src');l.target='_blank';l.rel='noopener';l.textContent='🖼 Image could not load – open ↗';i.after(l)}};i.addEventListener('error',fix);if(i.complete&&!i.naturalWidth)fix()});
+window.openForm=p=>{pn.innerHTML=`<h3>New flashcard</h3><label>Term<input id="ft" value="${esc(p.t)}"></label><label>Definition (English)<input id="fd" placeholder="e.g. origin"></label><label>Example (sentence from the text)<textarea id="fx" rows="5">${esc(p.ex)}</textarea></label><div class="row"><button id="lu">🔍 Look up</button><a href="https://www.dwds.de/?q=${encodeURIComponent(p.t)}" target="_blank" rel="noopener">DWDS ↗</a><a href="https://www.dict.cc/?s=${encodeURIComponent(p.t)}" target="_blank" rel="noopener">dict.cc ↗</a></div><div class="row"><button class="pri" id="sv">Add to library</button><button id="cx">Cancel</button></div>`;
+pn.scrollIntoView({block:'nearest'});$('#fd').focus();$('#cx').onclick=list;$('#lu').onclick=()=>lkp($('#ft').value,r=>{$('#fd').value=r.def;if(r.ex)$('#fx').value=r.ex});$('#sv').onclick=()=>{const t=$('#ft').value.trim(),d=$('#fd').value.trim();if(!t||!d)return toast('Add a term and a definition');let s=gs('n_'+n.id);if(!s)S.sets.push(s={id:'n_'+n.id,title:'News · '+n.title.slice(0,50),folder:null,src:n.id,at:Date.now(),cards:[]});s.cards.push({id:uid(),term:t,def:d,ex:$('#fx').value.trim()});try{const m=document.createElement('mark');m.className='hl';p.r.surroundContents(m)}catch(e){}n.html=bh();save();toast('Added to News cards');list()}};list()},
+err(){const E=S.errs,by=new Map();E.forEach(e=>by.set(e.cid,[...(by.get(e.cid)||[]),e]));
+pg(hd('Error log',E.length?'<button class="pri" id="p1">Fill in the blank</button><button class="pri" id="p2">Multiple choice</button><button id="ce">Clear log</button>':'',`${E.length} mistakes`)+([...by.values()].sort((x,y)=>y.length-x.length||y[0].t-x[0].t).map(l=>`<div class="card tr"><b lang="de">${esc(l[0].term)} <span class="chip">×${l.length}</span></b><span>${esc(l[0].def)}</span><i class="muted" lang="de">${l.slice(0,3).map(e=>esc(e.given||'–')).join(', ')} → ${esc(l[0].cor)}</i></div>`).join('')||'<p class="card">No mistakes yet – great!</p>'));
+if(E.length){$('#p1').onclick=()=>go('play',{id:'errs',mode:'fill'});$('#p2').onclick=()=>go('play',{id:'errs',mode:'mc'});$('#ce').onclick=()=>modal('<p>Clear the error log?</p>','Delete',()=>{S.errs=[];save();go('err')})}},
+mem(){const L=S.news.filter(n=>n.sum);pg(hd('Memorize','','Recall your own ~200-word summaries')+`<div class="sets">${L.map(n=>{const m=(n.log||[]).filter(x=>x.s===3).map(x=>x.p);return`<div class="card sc" data-p="${n.id}"><h3>${esc(n.title)}</h3><span class="chip">${wc(n.sum)} words</span>${m.length?`<span class="chip">best ${Math.max(...m)}%</span>`:''}</div>`}).join('')||'<p class="card">Open a news article → Summary tab → write and save your summary first.</p>'}</div>`);on('[data-p]',e=>go('prac',{id:e.dataset.p}))},
+prac(a){const n=gn(a.id),st=a.step||0,tx=n.sum,T=tx.match(/\S+/g)||[];
+pg(hd(esc(n.title),'<button id="bk">← Back</button>','Learn your summary by heart')+`<div class="card tabs">${['1 Read','2 Gaps','3 First letters','4 From memory'].map((l,j)=>`<button data-st="${j}" ${j===st?'aria-current="page"':''}>${l}</button>`).join('')}</div><div id="st"></div><div class="row" id="hs"></div>`);
+const hs=()=>$('#hs').innerHTML=(n.log||[]).slice(-6).reverse().map(l=>`<span class="chip">${['Read','Gaps','Letters','Memory'][l.s]} ${l.p}%</span>`).join(''),logit=p=>{(n.log||=[]).push({t:Date.now(),s:st,p});save();hs()},X=$('#st');hs();
+$('#bk').onclick=()=>go('mem');on('[data-st]',e=>go('prac',{id:n.id,step:+e.dataset.st}));
+if(st===0){X.innerHTML=`<div class="card cz2" lang="de">${esc(tx)}</div><div class="row"><button id="au">🔊 Listen</button></div>`;$('#au').onclick=()=>say(tx)}
+else if(st===1){X.innerHTML=`<div class="card cz2" lang="de">${T.map((w,i)=>i%4===2&&key(w).length>3?`<input class="gp" data-i="${i}" size="${Math.max(w.length,4)}" autocomplete="off">`:esc(w)).join(' ')}</div><div class="row"><button class="pri" id="ck">Check</button></div><p id="fb"></p>`;
+$('#ck').onclick=()=>{let r=0,g=0;X.querySelectorAll('.gp').forEach(x=>{const w=T[+x.dataset.i],o=key(x.value)===key(w);g++;r+=o;x.className='gp '+(o?'ok':'bad');if(!o)x.value=w});const p=Math.round(r/g*100);logit(p);$('#fb').innerHTML=`<b>${r} / ${g} gaps · ${p}%</b>`}}
+else{X.innerHTML=`${st===2?`<div class="card cz2" lang="de">${T.map(w=>esc(w.replace(/(\p{L})\p{L}*/gu,'$1…'))).join(' ')}</div>`:''}<textarea class="ans" id="ta" rows="9" lang="de" placeholder="Type the summary from memory…"></textarea>${KEYS()}<div class="row"><button class="pri" id="ck">Check</button></div><div id="fb"></div>`;kb($('#ta'));
+$('#ck').onclick=()=>{const d=diff($('#ta').value.match(/\S+/g)||[],T);logit(d.pct);$('#fb').innerHTML=`<div class="card"><h2>${d.pct}% remembered</h2><p lang="de">${d.html}</p><small class="muted">Red underlined = missing or wrong · struck = extra words</small></div>`}}}};
+
+/* ---------- shell ---------- */
+const NAV=[['home','Home'],['lib','Library'],['match','Match'],['test','Test'],['news','News'],['mem','Memorize'],['err','Error log']],ACT={home:0,lib:1,set:1,edit:1,play:1,match:2,test:3,news:4,read:4,mem:5,prac:5,err:6};
+function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;$('#lg').textContent=S.lang==='en'?'🌐 Deutsch':'🌐 English';
+$('#nav').innerHTML=NAV.map(([i,n],j)=>`<button data-j="${j}" ${j===ACT[R.v]&&!(R.v==='lib'&&R.a?.folder)?'aria-current="page"':''}>${ic(i)}${n}</button>`).join('');$('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(NAV[+b.dataset.j][0]));
+$('#fls').innerHTML=S.folders.map(f=>`<button class="fl" data-f="${f.id}" ${R.v==='lib'&&R.a?.folder===f.id?'aria-current="page"':''}>${ic('folder')}${esc(f.name)}</button>`).join('');$('#fls').querySelectorAll('button').forEach(b=>b.onclick=()=>go('lib',{folder:b.dataset.f}));
+$('#th').innerHTML=[['morning','☀ Morning'],['night','☾ Night']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.theme===k}">${l}</button>`).join('');$('#th').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.theme=b.dataset.k;save();render()});V[R.v](R.a);xl()}
+function go(v,a){clearInterval(R.t);R={v,a};$('#sr').style.display='none';$('#fab').style.display='none';document.body.classList.remove('open');render();scrollTo(0,0)}
+$('#logo').onclick=()=>go('home');$('#nfo').onclick=newFolder;$('#mb').onclick=()=>document.body.classList.toggle('open');
+$('#cr').onclick=()=>{modal('<h3>Create</h3><div class="grid"><button id="c1">Study set</button><button id="c4">Upload file</button><button id="c2">Folder</button><button id="c3">News article</button></div>','');$('#c1').onclick=()=>{dlg.close();newSet()};$('#c4').onclick=()=>{dlg.close();openUploadModal()};$('#c2').onclick=()=>{dlg.close();newFolder()};$('#c3').onclick=()=>{dlg.close();addNews()}};
+$('#mb').innerHTML=ic('menu');$('.sb').insertAdjacentHTML('afterbegin',svg('search'));
+$('#q').oninput=()=>{const q=$('#q').value.trim().toLowerCase(),r=$('#sr'),o=[];if(!q){r.style.display='none';return}const add=(a,b,c,f)=>o.length<9&&o.push([a,b,c,f]);
+S.folders.filter(f=>f.name.toLowerCase().includes(q)).forEach(f=>add('📁',f.name,'Folder',()=>go('lib',{folder:f.id})));S.sets.filter(s=>s.title.toLowerCase().includes(q)).forEach(s=>add('🗂',s.title,s.cards.length+' terms',()=>go('set',s.id)));S.news.filter(n=>n.title.toLowerCase().includes(q)).forEach(n=>add('📰',n.title,'Article',()=>go('read',{id:n.id})));
+S.sets.forEach(s=>s.cards.forEach(c=>(c.term+' '+c.def).toLowerCase().includes(q)&&add('Aa',c.term,c.def+' · '+s.title,()=>go('set',s.id))));
+r.innerHTML=o.map((x,i)=>`<button data-i="${i}"><span>${x[0]}</span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></button>`).join('')||'<p class="muted" style="padding:12px">No results</p>';r.style.display='block';r.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#q').value='';o[+b.dataset.i][3]()})};
+$('#q').onkeydown=e=>{if(e.key==='Enter'){const v=$('#q').value.trim();$('#q').value='';go('lib',{q:v})}};document.addEventListener('click',e=>{if(!e.target.closest('.sb'))$('#sr').style.display='none'});
+function sentence(r,t){const b=(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement).closest('p,li,h2,h3,h4,figcaption,blockquote')||r.startContainer.parentElement,x=b.textContent,k=x.indexOf(t);let pos=0;for(const s of x.split(/(?<=[.!?…])\s+/)){const i=x.indexOf(s,pos);if(k>=i&&k<i+s.length)return s.trim();pos=i+s.length}return x.trim().slice(0,300)}
+const fab=$('#fab');fab.onmousedown=e=>e.preventDefault();fab.onclick=()=>{fab.style.display='none';pend&&window.openForm(pend)};
+const pick=()=>setTimeout(()=>{fab.style.display='none';const s=getSelection(),b=$('#body');if(R.v!=='read'||!b||b.isContentEditable||!s.rangeCount||s.isCollapsed)return;const r=s.getRangeAt(0),t=s.toString().trim();if(!b.contains(r.commonAncestorContainer)||!t||t.length>80)return;const q=r.getBoundingClientRect();pend={t,r:r.cloneRange(),ex:sentence(r,t)};fab.style.cssText=`display:block;left:${Math.max(8,Math.min(q.right-60,innerWidth-170))}px;top:${Math.max(60,q.top-46)}px`},0);
+document.addEventListener('mouseup',pick);document.addEventListener('touchend',pick);
+document.onkeydown=e=>{if(dlg.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const o=app.querySelectorAll('.opt:not(:disabled)');if(o.length){const j='abcd'.indexOf(e.key.toLowerCase()),k=j<0?'1234'.indexOf(e.key):j;if(o[k]){o[k].click();return}}const f=$('.flip');if(!f||e.target.closest('button'))return;const k={' ':f,ArrowLeft:$('#pv'),ArrowRight:$('#nx')}[e.key];if(k){e.preventDefault();k.click()}};
+
+/* ---------- UI language: English <-> German ---------- */
+const DEm={'Home':'Start','Match':'Zuordnen','Test':'Test','Units':'Einheiten','Cards':'Karten','Learn':'Lernen','Set':'Set','Start game':'Spiel starten','Start test →':'Test starten →','Create a test':'Test erstellen','Submit test':'Test abgeben','New test':'Neuer Test','Play again':'Noch einmal','Quit':'Beenden','Next →':'Weiter →','Choose sets':'Sets auswählen','EN · Translate':'EN · Übersetzen','Library':'Bibliothek','News':'Nachrichten','Memorize':'Auswendig lernen','Folders':'Ordner','Search sets, terms, folders, news…':'Sets, Begriffe, Ordner, Nachrichten suchen…','+ Create':'+ Erstellen','＋ Flashcard':'＋ Karteikarte','☀ Morning':'☀ Morgen','☾ Night':'☾ Nacht','New folder':'Neuer Ordner','Menu':'Menü',
+'✓ You added an article today.':'✓ Du hast heute einen Artikel hinzugefügt.','No article yet today – find one on Deutsche Welle.':'Heute noch kein Artikel – such einen bei der Deutschen Welle.','Add today’s article':'Heutigen Artikel hinzufügen','Create a set':'Set erstellen','cards':'Karten','mastered':'gemeistert','accuracy':'Genauigkeit','day streak':'Tage in Folge','Recent':'Zuletzt',
+'Your library':'Deine Bibliothek','Rename':'Umbenennen','Delete folder':'Ordner löschen','← All sets':'← Alle Sets','+ Folder':'+ Ordner','Upload file':'Datei hochladen','Upload study set file':'Lernset-Datei hochladen','Import set':'Set importieren','Set title':'Set-Titel','Drop file here or click to choose':'Datei hier ablegen oder auswählen','+ New set':'+ Neues Set','Sets':'Sets','News cards':'Nachrichten-Karten','Search sets, terms, definitions…':'Sets, Begriffe, Definitionen suchen…','Nothing here yet.':'Noch nichts hier.','No folder':'Kein Ordner','Folder name':'Ordnername',
+'Edit':'Bearbeiten','Delete':'Löschen','Cancel':'Abbrechen','Save':'Speichern','Saved':'Gespeichert','Done':'Fertig','Folder':'Ordner','Article':'Artikel','No results':'Keine Ergebnisse','saved from News':'aus Nachrichten gespeichert','Create':'Erstellen','Study set':'Lernset','News article':'Nachrichtenartikel',
+'Fill in the blank':'Lückentext','Multiple choice':'Multiple Choice','No cards yet – press Edit to add some.':'Noch keine Karten – zum Hinzufügen auf Bearbeiten klicken.','Terms':'Begriffe','Reverse':'Umdrehen','Shuffle':'Mischen','Delete this set?':'Dieses Set löschen?','Delete this folder? Its sets stay in your library.':'Diesen Ordner löschen? Die Sets bleiben in deiner Bibliothek.',
+'Edit set':'Set bearbeiten','Title, e.g. Unit 2: Reisen':'Titel, z. B. Unit 2: Reisen','Bulk import':'Massenimport','+ Add card':'+ Karte hinzufügen','Term (e.g. die Herkunft)':'Begriff (z. B. die Herkunft)','Definition (English)':'Definition (Englisch)','Example sentence containing the term':'Beispielsatz mit dem Begriff','Delete card':'Karte löschen','One card per line: term ; definition ; example (tab or ; separated)':'Eine Karte pro Zeile: Begriff ; Definition ; Beispiel (Tab oder ; getrennt)','Import':'Importieren',
+'← Exit':'← Beenden','Type the missing word':'Fehlendes Wort eintippen','Check':'Prüfen','Next':'Weiter','Correct!':'Richtig!','Almost':'Fast richtig','Wrong':'Falsch','New round':'Neue Runde','Back to set':'Zurück zum Set',
+'One Deutsche Welle article every day':'Jeden Tag ein Artikel der Deutschen Welle','+ Add article':'+ Artikel hinzufügen','No articles yet.':'Noch keine Artikel.','summary ✓':'Zusammenfassung ✓','← News':'← Nachrichten','Read':'Lesen','Summary':'Zusammenfassung','source ↗':'Quelle ↗','Delete this article, its summary and its cards?':'Diesen Artikel samt Zusammenfassung und Karten löschen?',
+'Your summary (~200 words)':'Deine Zusammenfassung (~200 Wörter)','Write your own summary in German…':'Schreibe deine eigene Zusammenfassung auf Deutsch…','Upload .txt':'.txt hochladen','Learn by heart →':'Auswendig lernen →','Summary saved':'Zusammenfassung gespeichert','Write a summary first':'Schreib zuerst eine Zusammenfassung',
+'Flashcards from this article':'Karteikarten aus diesem Artikel','Select a word or phrase in the text, then press “＋ Flashcard”. The sentence becomes the example.':'Markiere ein Wort oder eine Wendung im Text und klicke auf „＋ Karteikarte“. Der Satz wird zum Beispiel.','Open set':'Set öffnen','Edit text':'Text bearbeiten','Done editing':'Bearbeiten beenden','New flashcard':'Neue Karteikarte','Term':'Begriff','e.g. origin':'z. B. origin','Example (sentence from the text)':'Beispiel (Satz aus dem Text)','Add to library':'Zur Bibliothek hinzufügen','Add a term and a definition':'Begriff und Definition eingeben','Added to News cards':'Zu Nachrichten-Karten hinzugefügt',
+'Add article':'Artikel hinzufügen','Article URL':'Artikel-URL','Import from URL':'Von URL importieren','Loading…':'Lädt…','Could not read this page – copy the article and paste it below.':'Seite konnte nicht gelesen werden – kopiere den Artikel und füge ihn unten ein.','Or copy & paste (keeps images and links)':'Oder kopieren & einfügen (Bilder und Links bleiben erhalten)','Title':'Titel','Paste the article here…':'Artikel hier einfügen…','Save pasted text':'Eingefügten Text speichern',
+'Recall your own ~200-word summaries':'Deine eigenen Zusammenfassungen (~200 Wörter) abrufen','Open a news article → Summary tab → write and save your summary first.':'Öffne einen Artikel → Tab Zusammenfassung → schreibe und speichere zuerst deine Zusammenfassung.','Learn your summary by heart':'Lerne deine Zusammenfassung auswendig','← Back':'← Zurück','1 Read':'1 Lesen','2 Gaps':'2 Lücken','3 First letters':'3 Anfangsbuchstaben','4 From memory':'4 Aus dem Gedächtnis','Type the summary from memory…':'Zusammenfassung aus dem Gedächtnis tippen…','🔊 Listen':'🔊 Anhören',
+'Red underlined = missing or wrong':'Rot unterstrichen = fehlt oder falsch','struck = extra words':'durchgestrichen = zusätzliche Wörter','Storage full – export or delete something':'Speicher voll – bitte etwas löschen','Error log':'Fehlerprotokoll','Clear log':'Protokoll leeren','Clear the error log?':'Fehlerprotokoll leeren?','No mistakes yet – great!':'Noch keine Fehler – super!','Look up':'Nachschlagen','🔍 Look up':'🔍 Nachschlagen','Use definition':'Definition übernehmen','Use both':'Beides übernehmen','🖼 Image could not load – open ↗':'🖼 Bild konnte nicht geladen werden – öffnen ↗','Nothing found, or the dictionary is not reachable from here. Try the links below.':'Nichts gefunden oder Wörterbuch nicht erreichbar. Nutze die Links unten.','Enter a term first':'Gib zuerst einen Begriff ein','Mistakes':'Fehler'};
+const DER=[[/^(\d+) mistakes$/,'$1 Fehler'],[/^(\d+) cards ready$/,'$1 Karten bereit'],[/^Look up “(.*)”$/,'Nachschlagen: „$1“'],[/^(\d+) terms$/,'$1 Begriffe'],[/^(\d+) words$/,'$1 Wörter'],[/^(\d+) sets$/,'$1 Sets'],[/^best (\d+)%$/,'Bestwert $1 %'],[/^(\d+) \/ ~200 words$/,'$1 / ~200 Wörter'],[/^(\d+)% remembered$/,'$1 % behalten'],[/^(\d+) \/ (\d+) gaps$/,'$1 / $2 Lücken'],[/^Hint: /,'Hinweis: '],[/^(Read|Gaps|Letters|Memory) (\d+)%$/,(m,k,n)=>({Read:'Lesen',Gaps:'Lücken',Letters:'Buchstaben',Memory:'Gedächtnis'}[k])+' '+n+' %']];
+const t1=c=>{if(Object.hasOwn(DEm,c))return DEm[c];for(const[a,b]of DER)if(a.test(c))return c.replace(a,b);return c};
+const trs=s=>{const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),c=m[2];if(!c)return s;const w=t1(c);return m[1]+(w!==c?w:c.split(' · ').map(t1).join(' · '))+m[3]};
+const SK='.fbk,.tm,.qs,.mtile,.ucard h3,.tr,.face,.er,.art,.sc h3,.cz,.opt,textarea,.pz,#fls,.pv';
+function xl(){const de=S.lang==='de',sh=['set','read','prac'].includes(R.v),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+while(n=w.nextNode()){const p=n.parentElement;if(!p||/^(SCRIPT|STYLE)$/.test(p.tagName))continue;if(n.__o===undefined){if(!de)continue;n.__o=n.data}if(de&&(p.closest(SK)||(sh&&p.closest('.ph h2'))))continue;const v=de?trs(n.__o):n.__o;if(n.data!==v)n.data=v}
+document.querySelectorAll('[placeholder],[aria-label],[data-ph]').forEach(e=>{for(const a of['placeholder','aria-label','data-ph']){if(!e.hasAttribute(a))continue;const k='__'+a;e[k]??=e.getAttribute(a);const v=de?trs(e[k]):e[k];if(e.getAttribute(a)!==v)e.setAttribute(a,v)}})}
+new MutationObserver(xl).observe(document.body,{childList:true,subtree:true});
+$('#lg').onclick=()=>{S.lang=S.lang==='en'?'de':'en';save();render()};
+
+/* ========== v4: explanations, translations, Match, Test, unit cards ========== */
+const CUR=JSON.parse($('#cur').textContent);
+S.tr||={};S.best||={};
+S.sets.forEach(s=>s.cards.forEach(c=>c.term=fixPl(c.term)));S.errs.forEach(e=>e.term=fixPl(e.term));save();
+const ART=/^(der|die|das)\s+/i,low=s=>norm(s).toLowerCase(),noUml=s=>low(s).replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss');
+function info(c){
+  const d=CUR[c.ex];
+  if(d){const parts=[...d.g.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]);return{g:d.g,ans:parts.join(' '),n:parts.length,base:d.b,tag:d.t,tr:d.tr,note:d.n}}
+  const z=cloze(c),base=bare(cleanTerm(c.term).split(/[,;\/]/)[0])||bare(c.term);
+  return z?{g:z.q.replace('_____',()=>'['+z.a+']'),ans:z.a,n:1,base,tag:'',note:''}:{g:null,ans:base,n:1,base,tag:'',note:''};
+}
+const gapHTML=i=>esc(i.g).replace(/\[[^\]]+\]/g,'<span class="bl"></span>');
+const fullHTML=i=>esc(i.g).replace(/\[([^\]]+)\]/g,'<b class="hit">$1</b>');
+function plural(term){
+  const m=String(term).replace(/\*/g,'').match(/^(der|die|das)\s+(\p{L}[\p{L}-]*), (¨er|¨e|¨|-en|-n|-er|-e|-se|-s|-)(?!\p{L})/u);
+  if(!m)return'';let w=m[2];const suf=m[3].replace(/[¨-]/g,'');
+  if(m[3][0]==='¨')w=w.replace(/(au|a|o|u)(?!.*(au|a|o|u))/i,v=>({a:'ä',o:'ö',u:'ü',A:'Ä',O:'Ö',U:'Ü',au:'äu',Au:'Äu'}[v]||v));
+  return'die '+w+suf;
+}
+const segs=t=>String(t).split(/\s*(?:\/|><|;|=)\s*/).filter(Boolean);
+function defFor(c,i){
+  const d=segs(c.def),t=segs(c.term);if(d.length<2||d.length!==t.length)return c.def;
+  const b=low(bare(i.base));let k=t.findIndex(x=>low(x).includes(b));if(k<0)k=t.findIndex(x=>low(x).includes(b.slice(0,5)));
+  return k<0?c.def:d[k];
+}
+const allCards=()=>S.sets.flatMap(s=>s.cards).filter(c=>c.term);
+function otherWord(c,typed){
+  const v=low(bare(typed));
+  for(const o of allCards()){if(o.id===c.id)continue;const i=info(o);if(low(bare(i.base))===v||low(i.ans)===v)return o}
+}
+/* returns {s:'ok'|'near'|'bad', why} */
+function grade(typed,c,i,mode){
+  const v=norm(typed),target=mode==='type'?bare(i.base):i.ans;
+  if(!v)return{s:'bad',why:'No answer was given.'};
+  const art=mode==='type'?(v.match(ART)||[])[1]:null,w=art?bare(v):v;
+  const cardArt=(c.term.match(ART)||[])[1];
+  const same=(a,b)=>low(a)===low(b),ascii=(a,b)=>foldUmlaut(a)===foldUmlaut(b);
+  if(same(w,target)||ascii(w,target)){
+    if(art&&cardArt&&!same(art,cardArt))return{s:'near',why:`The word is right, but the article is wrong: it is <b>${esc(cardArt)}</b>, not ${esc(art)}.`};
+    if(!same(w,target))return{s:'ok',why:`Accepted. In writing, use the real letters: <b>${esc(target)}</b>.`};
+    if(w!==target&&i.tag==='N')return{s:'ok',why:`Correct word. Remember that German nouns are capitalised: <b>${esc(target)}</b>.`};
+    return{s:'ok',why:mode==='type'?'This matches the term for that definition.':'This is exactly the form the sentence needs.'};
+  }
+  const bases=[i.base,bare(i.base)];
+  if(mode!=='type'&&bases.some(b=>same(w,b)||ascii(w,b)))return{s:'near',why:`Right word, wrong form. <b>${esc(w)}</b> is the dictionary form, but this sentence needs <b>${esc(i.ans)}</b>.`};
+  const words=low(target).split(' '),got=low(w).split(' ');
+  if(words.length>1&&got.every(x=>words.includes(x)))return{s:'near',why:`That is only part of the answer. All of <b>${esc(target)}</b> is needed.`};
+  if(segs(c.term).length>1&&segs(c.term).some(x=>low(bare(cleanTerm(x)))===low(w)))return{s:'bad',why:`<b>${esc(w)}</b> is the other word on this card. Check which meaning is asked for.`};
+  const o=otherWord(c,w);
+  if(o)return{s:'bad',why:`<b>${esc(w)}</b> is a different word: <b>${esc(o.term)}</b> means “${esc(o.def)}”.`};
+  if(noUml(w)===noUml(target))return{s:'near',why:`Check the umlaut or ß: it should be <b>${esc(target)}</b>.`};
+  const limit=target.length>=10?2:target.length>=4?1:0;
+  if(dist(w,target)<=limit)return{s:'near',why:`Small spelling slip: compare <b>${marks(w,target)}</b> with what you typed.`};
+  return{s:'bad',why:'This does not match the word on this card. Read the meaning and the sentence below, then try to say the whole sentence aloud.'};
+}
+function marks(a,b){let p=0;while(p<a.length&&p<b.length&&a[p].toLowerCase()===b[p].toLowerCase())p++;let q=0;while(q<b.length-p&&q<a.length-p&&a[a.length-1-q].toLowerCase()===b[b.length-1-q].toLowerCase())q++;return esc(b.slice(0,p))+'<u>'+esc(b.slice(p,b.length-q))+'</u>'+esc(b.slice(b.length-q))}
+const HEAD={ok:'✓ Correct',near:'≈ Almost correct',bad:'✗ Not correct'};
+const trBtn=ex=>ex?`<div class="trw"><button class="tbtn" data-tr="${esc(ex)}">EN · Translate</button><p class="tm" lang="en" hidden></p></div>`:'';
+function panel(c,i,res,typed,answer,cls=''){
+  const pl=plural(c.term),d=CUR[c.ex];
+  return`<div class="fbk ${res.s} ${cls}"><h3>${HEAD[res.s]}</h3>
+  ${res.s==='ok'?'':`<div class="vs"><span>You answered</span><b>${esc(typed||'—')}</b><span>Answer</span><b>${esc(answer)}</b></div>`}
+  <p>${res.why}</p>
+  <dl><dt>Word</dt><dd><b lang="de">${esc(c.term.replace(/\s*\*/g,''))}</b>${pl?`<br><span class="muted">Plural: ${esc(pl)}</span>`:''}</dd>
+  <dt>Meaning</dt><dd>${esc(c.def)}</dd>
+  ${i.note?`<dt>Grammar</dt><dd>${esc(i.note)}</dd>`:''}
+  ${c.ex?`<dt>Example</dt><dd lang="de">${i.g?fullHTML(i):esc(c.ex)}${d?`<br><span class="muted" lang="en">${esc(d.tr)}</span>`:trBtn(c.ex)}</dd>`:''}</dl></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.tbtn');if(!b)return;e.stopPropagation();e.preventDefault();
+  const ex=b.dataset.tr,p=b.nextElementSibling;if(!p.hidden){p.hidden=true;return}
+  p.hidden=false;let t=CUR[ex]?.tr||S.tr[ex];
+  if(!t){p.textContent='Translating…';try{const j=await(await fetch('https://api.mymemory.translated.net/get?langpair=de|en&q='+encodeURIComponent(ex.slice(0,490)))).json();if(j.responseStatus!=200)throw 0;t=S.tr[ex]=j.responseData.translatedText;save()}catch(x){t='Translation needs an internet connection. Please try again.'}}
+  p.textContent=t;
+},true);
+function record(c,res,given,cor,mode,set){
+  if(res==='near'){S.n++;const d=new Date().toDateString();if(!S.days.includes(d))S.days.push(d)}else rec(c.id,res==='ok');
+  if(res!=='ok'){S.errs.unshift({t:Date.now(),cid:c.id,term:c.term,def:c.def,ex:c.ex,given,cor,mode,set});S.errs.length=Math.min(S.errs.length,400)}
+  save();
+}
+function mcTerms(c,i){
+  const seen=new Set([low(i.base)]),pool=[];
+  for(const o of shuf(allCards())){if(o.id===c.id)continue;const j=info(o);if(seen.has(low(j.base))||o.def===c.def)continue;seen.add(low(j.base));pool.push(j)}
+  const same=pool.filter(j=>j.tag===i.tag),rest=pool.filter(j=>j.tag!==i.tag);
+  return shuf([i.base,...[...same,...rest].slice(0,3).map(j=>j.base)]);
+}
+
+/* ---------- Learn (fill in the blank / multiple choice) ---------- */
+V.play=({id,mode})=>{
+  const s=id==='errs'?{title:'Mistakes',cards:errCards()}:gs(id),back=()=>id==='errs'?go('err'):go('set',id);
+  if(!s)return go('lib');
+  const Q=shuf(s.cards.filter(c=>c.term&&(c.ex||c.def)));let n=0,ok=0,near=0;const miss=[];if(!Q.length)return back();
+  const step=()=>{
+    if(n>=Q.length){pg(`<div class="card"><h2>${ok} / ${Q.length} correct</h2><p class="muted">${near} almost · ${Q.length-ok-near} not correct</p>${miss.map(([c,r])=>`<p class="${r}">${r==='near'?'≈':'✗'} <b>${esc(c.term)}</b> – ${esc(c.def)}</p>`).join('')}<div class="row"><button class="pri" id="ag">New round</button><button id="xt">Back to set</button></div></div>`);$('#ag').onclick=()=>go('play',{id,mode});$('#xt').onclick=back;return}
+    const c=Q[n],i=info(c);
+    pg(`<div class="card ph"><button id="xt">← Exit</button><div class="bar" style="flex:1;background:var(--soft)"><i style="width:${n/Q.length*100}%"></i></div><b>${n+1}/${Q.length}</b></div><div class="card qs">${i.g?`<div class="cz" lang="de">${gapHTML(i)}</div><p class="muted">Hint: ${esc(defFor(c,i))}${i.n>1?` · ${i.ans.split(' ').length} words`:''}</p>`:`<div class="cz">${esc(c.def)}</div>`}<div id="in"></div></div><div id="fb"></div>`);
+    $('#xt').onclick=back;
+    const done=(res,given,answer)=>{
+      record(c,res.s,given,answer,mode,s.title);if(res.s==='ok')ok++;else{miss.push([c,res.s]);if(res.s==='near')near++}
+      $('#fb').innerHTML=panel(c,i,res,given,answer)+'<div class="row"><button class="pri big-btn" id="nxt">Next →</button></div>';
+      $('#nxt').onclick=()=>{n++;step();scrollTo(0,0)};$('#nxt').focus({preventScroll:true});$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});
+    };
+    if(mode==='mc'){
+      const opts=mcTerms(c,i);
+      $('#in').innerHTML=(i.g?'<p><b>Which word belongs in the gap?</b> <span class="muted">(dictionary forms)</span></p>':'')+opts.map((o,j)=>`<button class="opt" data-v="${esc(o)}" lang="de"><b>${'ABCD'[j]}</b>${esc(o)}</button>`).join('');
+      on('.opt',b=>{const v=b.dataset.v,good=v===i.base;app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;x.dataset.v===i.base&&x.classList.add('ok')});if(!good)b.classList.add('bad');
+        const o=!good&&otherWord(c,v);
+        done(good?{s:'ok',why:i.ans!==i.base?`In the sentence it takes the form <b>${esc(i.ans)}</b>.`:'This is the word the sentence needs.'}:{s:'bad',why:o?`<b>${esc(v)}</b> means “${esc(o.def)}”, which does not fit here.`:'That word does not fit here.'},v,i.base)});
+    }else{
+      $('#in').innerHTML=`<input class="ans" id="ai" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${i.g?'Type the missing word':'Type the German term'}">${KEYS()}<div class="row"><button class="pri big-btn" id="chk">Check</button></div>`;
+      const f=$('#ai');kb(f);let over=false;
+      const check=()=>{if(over||!norm(f.value))return;over=true;const m=i.g?'fill':'type',given=norm(f.value);f.disabled=true;$('#chk').hidden=true;done(grade(given,c,i,m),given,m==='type'?bare(i.base):i.ans)};
+      $('#chk').onclick=check;f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};f.focus();
+    }
+  };
+  step();
+};
+
+/* ---------- shared ---------- */
+const units=()=>S.sets.filter(s=>!s.src);
+const picker=sel=>`<div class="row">${S.sets.filter(s=>s.cards.length).map(s=>`<button class="pick" data-u="${s.id}" aria-pressed="${sel.includes(s.id)}">${esc(s.title)}</button>`).join('')}</div>`;
+
+/* ---------- Home ---------- */
+V.home=()=>{
+  const all=allCards(),m=all.filter(c=>S.p[c.id]>=3).length,pc=(a,b)=>b?Math.round(a/b*100):0;
+  pg(`<section class="hero"><h1>Jeden Tag eine neue Einsicht.</h1><div>${S.news.some(n=>n.date===today())?'✓ You added an article today.':'No article yet today – find one on Deutsche Welle.'}</div><div class="row"><button class="main" id="a1">Add today’s article</button><button id="a2">Create a set</button></div></section>
+  <div class="stats">${[[all.length,'cards'],[pc(m,all.length)+'%','mastered'],[pc(S.r,S.n)+'%','accuracy'],[streak()+' 🔥','day streak']].map(([v,k])=>`<div class="card"><b>${v}</b><span class="muted">${k}</span></div>`).join('')}</div>
+  <h3 class="sec">Units</h3><div class="units">${units().map(s=>{const u=s.title.match(/^(Unit \d+):\s*(.*)$/),p=pc(s.cards.filter(c=>S.p[c.id]>=3).length,s.cards.length),started=s.cards.filter(c=>S.p[c.id]>0).length;
+    return`<div class="card ucard" data-id="${s.id}"><div class="ulab">${u?u[1]:'Set'}</div><h3 lang="de">${esc(u?u[2]:s.title)}</h3><div class="muted">${s.cards.length} terms · ${started} in progress</div><div class="bar"><i style="width:${p}%"></i></div><div class="muted">${p}% mastered</div><div class="row"><button data-go="set">Cards</button><button data-go="learn">Learn</button><button data-go="match">Match</button><button class="pri" data-go="test">Test</button></div></div>`}).join('')}</div>`);
+  $('#a1').onclick=addNews;$('#a2').onclick=newSet;
+  on('.ucard button',b=>{const id=b.closest('.ucard').dataset.id,g=b.dataset.go;if(g==='set')go('set',id);else if(g==='learn')go('play',{id,mode:'fill'});else if(g==='match'){M=null;go('match',{id,start:1})}else{T=null;go('test',{ids:[id]})}});
+};
+
+/* ---------- Match: term ↔ definition ---------- */
+let M=null,MS=[];
+function startMatch(){
+  const pool=S.sets.filter(s=>MS.includes(s.id)).flatMap(s=>s.cards).filter(c=>c.term&&c.def),seen=new Set(),pick=[];
+  for(const c of shuf(pool)){if(seen.has(c.def))continue;seen.add(c.def);pick.push(c);if(pick.length===6)break}
+  if(pick.length<2)return toast('Choose a set with at least two cards');
+  M={key:[...MS].sort().join(),tiles:shuf(pick.flatMap(c=>[{id:c.id,k:'t',x:c.term.replace(/\s*\*/g,'').replace(/, -/g,', \u2011')},{id:c.id,k:'d',x:c.def}])),done:new Set(),sel:null,miss:0,start:Date.now(),end:null,n:pick.length};
+  render();
+}
+V.match=a=>{
+  clearInterval(R.t);
+  if(a?.id){MS=[a.id];if(a.start){delete a.start;return startMatch()}}
+  if(!MS.length)MS=units().slice(0,1).map(s=>s.id);
+  if(!M){pg(hd('Match','','Pair each German term with its definition. Each miss adds 3 seconds.')+`<div class="card"><b>Choose sets</b>${picker(MS)}<div class="row"><button class="pri big-btn" id="st">Start game</button></div></div>`);
+    on('.pick',b=>{const u=b.dataset.u;MS=MS.includes(u)?MS.filter(x=>x!==u):[...MS,u];render()});$('#st').onclick=startMatch;return}
+  const fin=M.done.size===M.n;
+  if(fin&&M.end===null){M.end=Math.round((Date.now()-M.start)/100+M.miss*30)/10;const best=S.best[M.key];if(!best||M.end<best){S.best[M.key]=M.end;M.record=true}const d=new Date().toDateString();if(!S.days.includes(d))S.days.push(d);save()}
+  pg(hd('Match',`<b class="chip" id="clk">${fin?M.end+' s':''}</b><b class="chip">Misses: ${M.miss}</b><button id="qt">Quit</button>`)+(fin?`<div class="card"><h2>${M.record?'🎉 New best time!':'Finished!'}</h2><p>${M.end} s, including ${M.miss*3} s penalty · Best: ${S.best[M.key]} s</p><div class="row"><button class="pri big-btn" id="ag">Play again</button></div></div>`:`<div class="mgrid">${M.tiles.map((t,j)=>`<button class="mtile ${t.k==='t'?'term':''} ${M.done.has(t.id)?'gone':''}" data-i="${j}" aria-pressed="${M.sel===j}" ${M.done.has(t.id)?'disabled':''} lang="${t.k==='t'?'de':'en'}">${esc(t.x)}</button>`).join('')}</div>`));
+  $('#qt').onclick=()=>{M=null;render()};
+  if(fin){$('#ag').onclick=startMatch;return}
+  const tick=()=>{const e=$('#clk');if(e)e.textContent=((Date.now()-M.start)/1000).toFixed(1)+' s'};tick();R.t=setInterval(tick,100);
+  on('.mtile',b=>{const j=+b.dataset.i;
+    if(M.sel===null){M.sel=j;return render()}
+    if(M.sel===j){M.sel=null;return render()}
+    const x=M.tiles[M.sel],y=M.tiles[j];M.sel=null;
+    if(x.id===y.id&&x.k!==y.k){M.done.add(x.id);render()}else{M.miss++;render();const el=app.querySelector(`.mtile[data-i="${j}"]`);el?.classList.add('shake')}});
+};
+
+/* ---------- Test ---------- */
+let T=null;
+const TC={ids:[],types:{mcd:true,mct:true,type:true,fill:true},n:20,time:0,weak:false};
+const TL={mcd:'Term → choose the definition',mct:'Definition → choose the term',type:'Definition → type the term',fill:'Fill in the blank'};
+const testPool=()=>{const bad=new Set(S.errs.map(e=>e.cid));return S.sets.filter(s=>TC.ids.includes(s.id)).flatMap(s=>s.cards).filter(c=>c.term&&c.def&&(!TC.weak||bad.has(c.id)))};
+function makeTest(){
+  const types=Object.keys(TC.types).filter(k=>TC.types[k]);if(!types.length)return toast('Choose at least one question type');
+  const pool=shuf(testPool()).slice(0,TC.n);if(!pool.length)return toast('No cards in this selection');
+  const qs=pool.map((c,k)=>{const i=info(c);let t=types[k%types.length];if(t==='fill'&&!i.g)t='type';const q={c,i,t};
+    if(t==='mct')q.opts=mcTerms(c,i),q.a=i.base;
+    else if(t==='mcd'){const seen=new Set([c.def]);for(const o of shuf(allCards())){if(seen.size>3)break;seen.add(o.def)}q.opts=shuf([...seen]);q.a=c.def}
+    else q.a=t==='type'?bare(i.base):i.ans;
+    return q});
+  T={qs,ans:{},res:null,start:Date.now(),limit:TC.time*60};render();scrollTo(0,0);
+}
+function submitTest(){
+  clearInterval(R.t);
+  T.res=T.qs.map((q,k)=>{const v=norm(T.ans[k]);
+    if(q.opts){const good=v===q.a;return{s:good?'ok':'bad',why:good?'You chose the right answer.':!v?'No answer was given.':q.t==='mct'&&otherWord(q.c,v)?`<b>${esc(v)}</b> means “${esc(otherWord(q.c,v).def)}”.`:'That option belongs to another card.'}}
+    return grade(v,q.c,q.i,q.t)});
+  T.res.forEach((r,k)=>{const q=T.qs[k];record(q.c,r.s,norm(T.ans[k]),q.a,'test','Test')});
+  T.secs=Math.round((Date.now()-T.start)/1000);render();scrollTo(0,0);
+}
+V.test=a=>{
+  clearInterval(R.t);
+  if(a?.ids){TC.ids=a.ids;delete a.ids}
+  if(!TC.ids.length)TC.ids=units().map(s=>s.id);
+  if(!T){
+    const max=testPool().length,nq=Math.min(TC.n,max);
+    pg(hd('Create a test','','Pick your units, question types and time limit.')+`<div class="card"><b>1. Sets</b>${picker(TC.ids)}</div>
+    <div class="card"><b>2. Question types</b>${Object.entries(TL).map(([k,l])=>`<label class="chk"><input type="checkbox" data-t="${k}" ${TC.types[k]?'checked':''}> <span>${l}</span></label>`).join('')}
+    <label class="chk"><input type="checkbox" id="weak" ${TC.weak?'checked':''}> <span>Only words in my error log</span></label></div>
+    <div class="card"><b>3. Number of questions: <span id="nv">${nq}</span></b> <span class="muted">of ${max}</span><input type="range" id="nq" min="1" max="${Math.max(1,max)}" value="${nq||1}">
+    <b>4. Time limit</b><div class="row">${[0,10,20,30].map(m=>`<button data-m="${m}" aria-pressed="${TC.time===m}">${m?m+' min':'No limit'}</button>`).join('')}</div></div>
+    <div class="row"><button class="pri big-btn" id="st">Start test →</button></div>`);
+    on('.pick',b=>{const u=b.dataset.u;TC.ids=TC.ids.includes(u)?TC.ids.filter(x=>x!==u):[...TC.ids,u];if(!TC.ids.length)TC.ids=[u];render()});
+    app.querySelectorAll('[data-t]').forEach(e=>e.onchange=()=>TC.types[e.dataset.t]=e.checked);
+    $('#weak').onchange=e=>{TC.weak=e.target.checked;render()};
+    $('#nq').oninput=e=>{TC.n=+e.target.value;$('#nv').textContent=TC.n};
+    on('[data-m]',b=>{TC.time=+b.dataset.m;render()});$('#st').onclick=makeTest;return;
+  }
+  if(T.res){
+    const n=T.qs.length,ok=T.res.filter(r=>r.s==='ok').length,near=T.res.filter(r=>r.s==='near').length,p=Math.round(ok/n*100);
+    pg(`<div class="card score"><h2>${p}%</h2><p><b>${ok} / ${n}</b> correct · ${near} almost · ${n-ok-near} not correct<br><span class="muted">Time: ${Math.floor(T.secs/60)} min ${T.secs%60} s</span></p><div class="row"><button class="pri" id="nw">New test</button><button id="pr">🖨 Print results</button></div></div>`+
+      T.qs.map((q,k)=>`<div class="card"><div class="ulab">Question ${k+1} · ${TL[q.t]}</div>${panel(q.c,q.i,T.res[k],norm(T.ans[k]),q.a)}</div>`).join(''));
+    $('#nw').onclick=()=>{T=null;render()};$('#pr').onclick=()=>print();return;
+  }
+  pg(hd('Test',`<b class="chip" id="clk"></b><button id="qt">Quit</button>`,`${T.qs.length} questions`)+T.qs.map((q,k)=>{const{c,i,t}=q;
+    const head=t==='mcd'?`<div class="cz" lang="de">${esc(c.term.replace(/\s*\*/g,''))}</div>`:t==='fill'?`<div class="cz" lang="de">${gapHTML(i)}</div><p class="muted">Hint: ${esc(defFor(c,i))}</p>`:`<div class="cz">${esc(defFor(c,i))}</div>`;
+    return`<div class="card qs" data-q="${k}"><div class="ulab">Question ${k+1} · ${TL[t]}</div>${head}${q.opts?q.opts.map((o,j)=>`<button class="topt" data-v="${esc(o)}" aria-pressed="${T.ans[k]===o}"><b>${'ABCD'[j]}</b>${esc(o)}</button>`).join(''):`<input class="ans ti" data-k="${k}" value="${esc(T.ans[k]||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t==='fill'?'Type the missing word':'Type the German term'}">`}</div>`}).join('')+`<div class="card">${KEYS()}<div class="row"><button class="pri big-btn" id="sub">Submit test</button></div></div>`);
+  on('.topt',b=>{const card=b.closest('[data-q]');T.ans[card.dataset.q]=b.dataset.v;card.querySelectorAll('.topt').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  let last=null;app.querySelectorAll('.ti').forEach(f=>{f.oninput=()=>T.ans[f.dataset.k]=f.value;f.onfocus=()=>last=f});
+  on('.key',k=>{if(!last)return;last.setRangeText(k.textContent,last.selectionStart,last.selectionEnd,'end');last.focus();T.ans[last.dataset.k]=last.value});
+  $('#qt').onclick=()=>modal('<p>Quit this test? Your answers will be lost.</p>','Quit',()=>{T=null;render()});
+  $('#sub').onclick=()=>{const open=T.qs.filter((q,k)=>!norm(T.ans[k])).length;open?modal(`<p>${open} question(s) unanswered. Submit anyway?</p>`,'Submit',submitTest):submitTest()};
+  const tick=()=>{const e=$('#clk');if(!e)return;if(!T.limit){e.textContent='No time limit';return}const left=Math.max(0,T.limit-Math.floor((Date.now()-T.start)/1000));e.textContent=`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;if(!left){clearInterval(R.t);dlg.open&&dlg.close();submitTest()}};tick();if(T.limit&&!T.res)R.t=setInterval(tick,500);
+};
+
+render();
+</script></body></html>
